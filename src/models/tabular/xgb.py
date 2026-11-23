@@ -62,6 +62,13 @@ def save(booster: xgboost.Booster, path: Path) -> Path:
     return path
 
 
+def load(path: Path) -> xgboost.Booster:
+    """A booster saved by save(); it keeps its best_iteration."""
+    booster = xgboost.Booster()
+    booster.load_model(path)
+    return booster
+
+
 class Chunks(xgboost.DataIter):
     """Hands XGBoost one (features, labels) chunk at a time. XGBoost may go through them more than once."""
 

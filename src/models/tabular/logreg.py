@@ -66,6 +66,10 @@ def save(model: Pipeline, path: Path) -> Path:
     return path
 
 
+def load(path: Path) -> Pipeline:
+    return joblib.load(path)
+
+
 def numeric_columns(X: pd.DataFrame) -> list[str]:
     return [c for c in X.columns if c not in CATEGORICAL_FEATURES]
 
