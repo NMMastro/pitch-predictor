@@ -478,7 +478,7 @@ def main() -> None:
     parser.add_argument("--clean", type=Path, required=True, help="Path to the original clean pitch parquet")
     parser.add_argument("--checkpoint", type=Path, help="Transformer inference checkpoint")
     parser.add_argument("--manifest", type=Path, default=DEMO / "footage.csv")
-    parser.add_argument("--output", type=Path, help="Demo CSV to write or update (default for updates: goodrun.csv)")
+    parser.add_argument("--output", type=Path, help="Demo CSV to write or update (default for updates: demo.csv)")
     parser.add_argument("--candidates", type=Path, help="Also write all keyed eligible 2025 predictions")
     parser.add_argument("--candidates-only", action="store_true", help="Skip the three-round export")
     updates = parser.add_mutually_exclusive_group()
@@ -492,7 +492,7 @@ def main() -> None:
         options.add_argument(f"--{name}-weights", type=Path, help="Trusted saved repo pitch-type model")
     args = parser.parse_args()
     if args.update_context or args.update_models or args.update_transformer:
-        args.output = args.output or DEMO / "goodrun.csv"
+        args.output = args.output or DEMO / "demo.csv"
     elif not args.candidates_only and args.output is None:
         parser.error("--output is required when creating a new rounds CSV")
     if args.update_models:

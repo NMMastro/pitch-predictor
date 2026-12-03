@@ -751,7 +751,7 @@ async function load() {
   try {
     let source = globalThis.embeddedRoundsCSV;
     if (typeof source !== 'string') {
-      const response = await fetch('./goodrun.csv');
+      const response = await fetch('./demo.csv');
       if (!response.ok) throw new Error(`Rounds request failed: HTTP ${response.status}`);
       source = await response.text();
     }

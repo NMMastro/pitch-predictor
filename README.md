@@ -11,8 +11,8 @@ Predict the next baseball pitch type from the pitcher's previous pitches and the
 
 Call 16 pitches from Max Scherzer and Shane Bieber in Game 7 of the 2025 World Series. Each round plays the matching MLB broadcast clip and compares your call with the saved model predictions.
 
-Run `python3 demo/build_standalone.py` and open `demo/build/goodrun.html`. The game runs from the file. Video playback uses MLB’s servers.
+Run `python3 demo/build_standalone.py` and open `demo/build/demo.html`. The game runs from the file. Video playback uses MLB’s servers.
 
-To serve the demo directly from its editable CSV, run `python3 -m http.server 4173 --bind 127.0.0.1 --directory demo` and open <http://127.0.0.1:4173>. Refresh the page after updating `demo/goodrun.csv`, or rebuild the standalone copy. [Round selection and model-weight instructions](demo/README.md)
+To serve the demo directly from its editable CSV, run `python3 -m http.server 4173 --bind 127.0.0.1 --directory demo` and open <http://127.0.0.1:4173>. Refresh the page after updating `demo/demo.csv`, or rebuild the standalone copy. [Round selection and model-weight instructions](demo/README.md)
 
 The repository tracks the demo’s curated rounds, footage manifest, and local artwork. Git ignores downloaded Statcast data, generated feature tables, model weights and run logs, and the generated HTML under `demo/build/`.

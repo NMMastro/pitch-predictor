@@ -1,8 +1,8 @@
 # Beat the Pitch Model data
 
-`goodrun.csv` contains 16 pitches by Max Scherzer and Shane Bieber from Game 7 of the 2025 World Series. The ordered `footage.csv` manifest records the Statcast pitch key, MLB player IDs, names, play ID, public clip page, and inline source for each round. The exporter checks each pitch against the eligible 2025 test split and confirms the player IDs against Statcast.
+`demo.csv` contains 16 pitches by Max Scherzer and Shane Bieber from Game 7 of the 2025 World Series. The ordered `footage.csv` manifest records the Statcast pitch key, MLB player IDs, names, play ID, public clip page, and inline source for each round. The exporter checks each pitch against the eligible 2025 test split and confirms the player IDs against Statcast.
 
-The CSV stores the pre-pitch score, bases, and outs, along with the strike-zone outline and the measured locations of earlier pitches from the same plate appearance. The target pitch location and result are reveal fields. Build the standalone version with `python3 demo/build_standalone.py` and open `demo/build/goodrun.html`.
+The CSV stores the pre-pitch score, bases, and outs, along with the strike-zone outline and the measured locations of earlier pitches from the same plate appearance. The target pitch location and result are reveal fields. Build the standalone version with `python3 demo/build_standalone.py` and open `demo/build/demo.html`.
 
 ## Rescore the current rounds
 
@@ -14,7 +14,7 @@ python demo/export_rounds.py --update-transformer --clean "$PITCH_CLEAN" \
   --checkpoint /path/to/pitch_type_w256_history_context.pt
 ```
 
-This updates the Transformer probabilities, pitch choices, and round categories in `goodrun.csv`. The saved probabilities cover all ten pitch types. To refresh only the pre-pitch context, run `python demo/export_rounds.py --clean "$PITCH_CLEAN" --update-context`.
+This updates the Transformer probabilities, pitch choices, and round categories in `demo.csv`. The saved probabilities cover all ten pitch types. To refresh only the pre-pitch context, run `python demo/export_rounds.py --clean "$PITCH_CLEAN" --update-context`.
 
 ## Add tabular model predictions
 
@@ -38,7 +38,7 @@ python demo/export_rounds.py --update-models --clean "$PITCH_CLEAN" \
 
 You can omit either weights flag to add the models one at a time. For existing per-pitch predictions, use `--xgb-predictions` and/or `--logreg-predictions` with a CSV containing `game_pk,at_bat_number,pitch_number,probabilities`. Each probabilities cell contains a JSON object keyed by repo pitch code. Include each pitch selected in the footage manifest and use probability values on the 0–1 scale that sum to 1.
 
-Rebuild the standalone HTML after updating `goodrun.csv`. Keep the feature table, fitted weights, and any intermediate prediction CSVs under `data/` or `results/`.
+Rebuild the standalone HTML after updating `demo.csv`. Keep the feature table, fitted weights, and any intermediate prediction CSVs under `data/` or `results/`.
 
 ## Build a separate three-round Scherzer demo
 

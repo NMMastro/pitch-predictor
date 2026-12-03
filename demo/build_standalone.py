@@ -1,4 +1,4 @@
-"""Package the Good Run demo for opening directly in a browser."""
+"""Package Beat the Pitch Model for opening directly in a browser."""
 
 import argparse
 import base64
@@ -53,7 +53,7 @@ def build(output: Path, rounds: Path) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rounds", type=Path, default=DEMO / "goodrun.csv")
-    parser.add_argument("--output", type=Path, default=DEMO / "build" / "goodrun.html")
+    parser.add_argument("--rounds", type=Path, default=DEMO / "demo.csv")
+    parser.add_argument("--output", type=Path, default=DEMO / "build" / "demo.html")
     args = parser.parse_args()
     build(args.output, args.rounds)
