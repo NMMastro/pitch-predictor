@@ -8,9 +8,14 @@ venv/
 
 # Generated data, training artifacts, and demo builds
 /data/
-/results/
+/results/*
 /demo/build/
 /demo/rounds.csv
+
+# Keep the standalone chart viewer in Git.
+!/results/charts/
+/results/charts/*
+!/results/charts/index.html
 
 # Local training notes
 /docs/TRANSFORMER_TRAINING_SESSION.md
