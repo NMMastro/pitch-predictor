@@ -17,6 +17,7 @@ import torch
 from torch import nn
 
 from conftest import FAKE_N_CLASSES, FAKE_WINDOW as W
+from models.transformer import train
 from models.transformer.config import ModelConfig, TrainConfig
 from models.transformer.dataset import CTX_NUMERIC, SEQ_CATEGORICAL, load_splits
 from models.transformer.train import predict_proba, run, train_one_epoch
@@ -64,8 +65,11 @@ class OneBatchLoader:
     "cpu",
     pytest.param("cuda", marks=pytest.mark.skipif(not torch.cuda.is_available(), reason="CUDA unavailable")),
 ])
-def test_train_validate_and_reload_checkpoint_on_device(synthetic_clean_path, tmp_path, config, device):
-    splits = load_splits(synthetic_clean_path, window=W, verbose=False)
+@pytest.mark.parametrize("history_context", [False, True])
+def test_train_validate_and_reload_checkpoint_on_device(
+    synthetic_clean_path, tmp_path, config, device, history_context,
+):
+    splits = load_splits(synthetic_clean_path, window=W, verbose=False, history_context=history_context)
     result = run(
         splits, config, TrainConfig(device=device, epochs=1, batch_size=8), checkpoint_dir=tmp_path,
     )
@@ -74,6 +78,59 @@ def test_train_validate_and_reload_checkpoint_on_device(synthetic_clean_path, tm
     assert np.isfinite(result["test"]["log_loss"])
     saved = torch.load(result["checkpoint"], map_location="cpu", weights_only=True)
     assert saved["epoch"] == 1
+    assert saved["model_config"]["history_context"] is history_context
+
+
+def test_resuming_matches_uninterrupted_training(synthetic_clean_path, tmp_path, config):
+    config.dropout = 0.2  # Exercise random state in both shuffling and dropout.
+    splits = load_splits(synthetic_clean_path, window=W, verbose=False, history_context=True)
+    first = run(splits, config, TrainConfig(epochs=1, batch_size=8), checkpoint_dir=tmp_path / "resumed")
+    assert torch.load(first["resume_checkpoint"], weights_only=True)["epoch"] == 1
+
+    resumed = run(
+        splits, config, TrainConfig(epochs=3, batch_size=8), checkpoint_dir=tmp_path / "resumed", resume=True,
+    )
+    continuous = run(splits, config, TrainConfig(epochs=3, batch_size=8), checkpoint_dir=tmp_path / "continuous")
+    resumed_state = torch.load(resumed["resume_checkpoint"], weights_only=True)
+    continuous_state = torch.load(continuous["resume_checkpoint"], weights_only=True)
+
+    assert resumed_state["epoch"] == continuous_state["epoch"] == 3
+    torch.testing.assert_close(resumed_state["state_dict"], continuous_state["state_dict"], rtol=0, atol=0)
+    torch.testing.assert_close(resumed_state["optimizer"], continuous_state["optimizer"], rtol=0, atol=0)
+    assert resumed["val"] == continuous["val"]
+    assert resumed["test"] == continuous["test"]
+
+
+def test_resume_recovers_the_best_checkpoint_after_a_worse_epoch(
+    synthetic_clean_path, tmp_path, config, monkeypatch,
+):
+    splits = load_splits(synthetic_clean_path, window=W, verbose=False)
+    scores = iter((1.5, 1.0, 1.5, 1.5, 2.0, 1.5))  # Baseline, validation, test for each run.
+
+    def score(*args):
+        return {"log_loss": next(scores), "accuracy": 0.5, "top2_accuracy": 0.8}
+
+    monkeypatch.setattr(train, "score", score)
+    first = run(splits, config, TrainConfig(epochs=1, batch_size=8), checkpoint_dir=tmp_path)
+    best_weights = torch.load(first["checkpoint"], weights_only=True)["state_dict"]
+    first["checkpoint"].unlink()  # Simulate an interruption before the best file was published.
+
+    resumed = run(splits, config, TrainConfig(epochs=2, batch_size=8), checkpoint_dir=tmp_path, resume=True)
+    latest = torch.load(resumed["resume_checkpoint"], weights_only=True)
+    best = torch.load(resumed["checkpoint"], weights_only=True)
+    assert latest["epoch"] == 2
+    assert best["epoch"] == resumed["val"]["epoch"] == 1
+    torch.testing.assert_close(best["state_dict"], best_weights, rtol=0, atol=0)
+
+
+def test_resume_rejects_changed_settings_and_old_weights_only_files(synthetic_clean_path, tmp_path, config):
+    splits = load_splits(synthetic_clean_path, window=W, verbose=False)
+    first = run(splits, config, TrainConfig(epochs=1, batch_size=8), checkpoint_dir=tmp_path)
+    with pytest.raises(ValueError, match="Resume settings differ.*training"):
+        run(splits, config, TrainConfig(epochs=2, batch_size=4), checkpoint_dir=tmp_path, resume=True)
+    first["resume_checkpoint"].unlink()
+    with pytest.raises(FileNotFoundError, match="weights-only checkpoint cannot resume"):
+        run(splits, config, TrainConfig(epochs=2, batch_size=8), checkpoint_dir=tmp_path, resume=True)
 
 
 # --- train_one_epoch ----------------------------------------------------------

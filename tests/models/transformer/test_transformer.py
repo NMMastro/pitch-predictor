@@ -222,6 +222,23 @@ def test_transformer_reads_the_history(model, fake_batch):
     assert not torch.allclose(base, out), "the sequence is not being used"
 
 
+def test_transformer_reads_historical_context_and_masks_padding(config, fake_batch):
+    config.history_context = True
+    model = PitchTransformer(config).eval()
+    batch = {
+        **fake_batch,
+        "history_ctx_cat": fake_batch["ctx_cat"][:, None, :].expand(-1, W, -1).clone(),
+        "history_ctx_num": fake_batch["ctx_num"][:, None, :].expand(-1, W, -1).clone(),
+    }
+    pad = batch["pad_mask"]
+    with torch.no_grad():
+        base = model(batch)
+        batch["history_ctx_num"][pad] += 99.0
+        torch.testing.assert_close(model(batch), base)
+        batch["history_ctx_num"][~pad] += 1.0
+        assert not torch.allclose(model(batch), base)
+
+
 def test_each_row_is_predicted_from_its_own_data(model, fake_batch):
     """No leakage across the batch: row 0 must not depend on row 1.
 

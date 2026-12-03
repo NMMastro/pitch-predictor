@@ -112,6 +112,20 @@ def test_loader_gathers_a_batch(splits):
     assert batch["y"].shape == (4,)
 
 
+def test_history_context_comes_from_each_earlier_pitch(synthetic_clean_path):
+    splits = load_splits(synthetic_clean_path, window=64, verbose=False, history_context=True)
+    row = splits.train.rows[0]
+    start = splits.arrays["history_start"][row]
+    example = splits.train[0]
+    pad = example["pad_mask"]
+    assert pad.any() and (~pad).any()
+    for key in ("ctx_cat", "ctx_num"):
+        history = example[f"history_{key}"]
+        expected = torch.as_tensor(splits.arrays[key][start:row], dtype=history.dtype)
+        torch.testing.assert_close(history[~pad], expected)
+        assert torch.count_nonzero(history[pad]) == 0
+
+
 def test_lazy_batches_match_eager_examples(synthetic_clean_path, splits):
     eager = build_dataset(synthetic_clean_path, window=WINDOW, verbose=False)
     loaders = make_loaders(splits, TrainConfig(batch_size=7), shuffle_train=False)

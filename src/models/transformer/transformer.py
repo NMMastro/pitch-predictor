@@ -11,6 +11,9 @@ the way BERT prepends ``[CLS]``. The encoder's output at that first position is
 the model's summary of "what is about to be thrown", and a linear head turns it
 into one logit per pitch class.
 
+With history context enabled, each past token also includes the pre-pitch
+state from its own row, encoded by the same layers as the current context.
+
 Prepending the context rather than concatenating it at the head means attention
 can use it: "two strikes, left-handed batter" changes which previous pitches
 matter. It also guarantees every row has at least one unmasked position, so a
@@ -171,13 +174,13 @@ class ContextToken(nn.Module):
             out_features=config.d_model,
         )
 
-    def forward(self, ctx_cat: torch.Tensor, ctx_num: torch.Tensor) -> torch.Tensor:
-        # Combine the categorical and numeric context into one vector.
-        tokens = sum_embeddings(self.categorical, CTX_CATEGORICAL, ctx_cat)
-        tokens = tokens + self.numeric(ctx_num)
+    def encode(self, ctx_cat: torch.Tensor, ctx_num: torch.Tensor) -> torch.Tensor:
+        """Encode current or historical pre-pitch state along the last axis."""
+        return sum_embeddings(self.categorical, CTX_CATEGORICAL, ctx_cat) + self.numeric(ctx_num)
 
+    def forward(self, ctx_cat: torch.Tensor, ctx_num: torch.Tensor) -> torch.Tensor:
         # Add a token axis so the result has shape (B, 1, d_model).
-        return tokens.unsqueeze(1)
+        return self.encode(ctx_cat, ctx_num).unsqueeze(1)
 
 
 class PitchTransformer(nn.Module):
@@ -221,6 +224,10 @@ class PitchTransformer(nn.Module):
 
         # Build one token per previous pitch: (B, W, d_model).
         sequence = self.sequence(batch["seq_cat"], batch["seq_num"])
+        if self.config.history_context:
+            sequence = sequence + self.context.encode(
+                batch["history_ctx_cat"], batch["history_ctx_num"],
+            )
 
         # Join along the token axis, with context first: (B, 1 + W, d_model).
         tokens = torch.cat([context, sequence], dim=1)
@@ -260,6 +267,7 @@ def build_model(splits, config: ModelConfig | None = None) -> PitchTransformer:
         "n_seq_numeric": splits.n_seq_numeric,
         "n_ctx_numeric": splits.n_ctx_numeric,
         "n_classes": splits.n_classes,
+        "history_context": splits.history_context,
     })
     return PitchTransformer(config)
 

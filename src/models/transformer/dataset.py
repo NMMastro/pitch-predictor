@@ -40,7 +40,7 @@ from features.sequence_features import (  # noqa: E402
     WINDOW,
     build,
     build_sequence_sources,
-    gather_history,
+    gather_history_inputs,
 )
 
 __all__ = [
@@ -69,11 +69,13 @@ class PitchDataset(Dataset):
 
     def __init__(
         self, arrays: dict[str, np.ndarray], rows: np.ndarray, name: str = "", *, window: int = WINDOW,
+        history_context: bool = False,
     ) -> None:
         self.arrays = arrays
         self.rows = np.asarray(rows, dtype=np.int64)
         self.name = name
         self.offsets = np.arange(-window, 0)
+        self.history_context = history_context
 
     def __len__(self) -> int:
         return len(self.rows)
@@ -86,11 +88,11 @@ class PitchDataset(Dataset):
     def __getitem__(self, index: int | list[int]) -> dict[str, torch.Tensor]:
         indices = np.asarray(index, dtype=np.intp)
         rows = self.rows[indices.reshape(-1)]
-        seq_cat, seq_num, padding = gather_history(self.arrays, rows, self.offsets)
+        history = gather_history_inputs(
+            self.arrays, rows, self.offsets, history_context=self.history_context,
+        )
         batch = {
-            "seq_cat": torch.from_numpy(seq_cat),
-            "seq_num": torch.from_numpy(seq_num),
-            "pad_mask": torch.from_numpy(padding),
+            **{key: torch.from_numpy(values) for key, values in history.items()},
             "ctx_cat": torch.from_numpy(self.arrays["ctx_cat"][rows].astype(np.int64)),
             "ctx_num": torch.from_numpy(self.arrays["ctx_num"][rows]),
             "y": torch.from_numpy(self.arrays["y"][rows]),
@@ -123,19 +125,23 @@ class SplitData:
         Row IDs and split metadata in the same order as the feature arrays.
     """
 
-    def __init__(self, data: dict) -> None:
+    def __init__(self, data: dict, *, history_context: bool = False) -> None:
         table = data["table"]
         self.arrays = build_sequence_sources(table)
         self.table = table[["rid", "pitcher", "pitcher_code", "split", "eligible"]].copy()
         self.vocab_sizes = data["vocab_sizes"]
         self.window = data["window"]
+        self.history_context = history_context
         self.scalers = data["scalers"]
 
         eligible = table["eligible"].to_numpy(dtype=bool)
         split = table["split"]
         for name in SPLIT_NAMES:
             rows = np.flatnonzero(eligible & (split == name))
-            setattr(self, name, PitchDataset(self.arrays, rows, name, window=self.window))
+            dataset = PitchDataset(
+                self.arrays, rows, name, window=self.window, history_context=history_context,
+            )
+            setattr(self, name, dataset)
 
         y_train = self.train.labels
         self.class_counts = np.bincount(y_train, minlength=len(PITCH_CLASSES))
@@ -175,11 +181,14 @@ def load_splits(
     pitcher: int | None = None,
     window: int = WINDOW,
     verbose: bool = True,
+    *,
+    history_context: bool = False,
 ) -> SplitData:
     """Build shared per-pitch features and wrap them as three lazy splits."""
     if window < 1:
         raise ValueError("window must be at least 1")
-    return SplitData({**build(clean_path, pitcher, verbose, compact=True), "window": window})
+    data = build(clean_path, pitcher, verbose, compact=True)
+    return SplitData({**data, "window": window}, history_context=history_context)
 
 
 def make_loaders(

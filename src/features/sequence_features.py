@@ -324,12 +324,28 @@ def gather_history(
     arrays: dict[str, np.ndarray], rows: np.ndarray, offsets: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Build only the history windows requested by the caller."""
+    history = gather_history_inputs(arrays, rows, offsets)
+    return history["seq_cat"], history["seq_num"], history["pad_mask"]
+
+
+def gather_history_inputs(
+    arrays: dict[str, np.ndarray], rows: np.ndarray, offsets: np.ndarray,
+    *, history_context: bool = False,
+) -> dict[str, np.ndarray]:
+    """Gather each past pitch's result and optionally its own pre-pitch state."""
     previous, padding = _window_index(rows, arrays["history_start"][rows], offsets)
-    seq_cat = arrays["seq_cat"][previous].astype(np.int64, copy=False)
-    seq_num = arrays["seq_num"][previous]
-    seq_cat[padding] = PAD_INDEX
-    seq_num[padding] = 0.0
-    return seq_cat, seq_num, padding
+    history = {
+        "seq_cat": arrays["seq_cat"][previous].astype(np.int64, copy=False),
+        "seq_num": arrays["seq_num"][previous],
+    }
+    history["seq_cat"][padding] = PAD_INDEX
+    history["seq_num"][padding] = 0.0
+    if history_context:
+        history["history_ctx_cat"] = arrays["ctx_cat"][previous].astype(np.int64, copy=False)
+        history["history_ctx_num"] = arrays["ctx_num"][previous]
+        history["history_ctx_cat"][padding] = PAD_INDEX
+        history["history_ctx_num"][padding] = 0.0
+    return {**history, "pad_mask": padding}
 
 
 def build_sequences(table: pd.DataFrame, window: int = WINDOW) -> dict[str, np.ndarray]:

@@ -51,6 +51,8 @@ class ModelConfig:
     n_seq_numeric, n_ctx_numeric:
         Continuous features per sequence step and on the current pitch. Filled
         in from the data.
+    history_context:
+        Add each historical pitch's pre-pitch context to its sequence token.
     """
 
     vocab_sizes: dict[str, int] = field(default_factory=dict)
@@ -63,6 +65,7 @@ class ModelConfig:
     n_classes: int = 10
     n_seq_numeric: int = 3
     n_ctx_numeric: int = 26
+    history_context: bool = False
 
     def __post_init__(self) -> None:
         if self.d_model % self.n_heads:

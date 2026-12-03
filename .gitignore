@@ -9,6 +9,8 @@ venv/
 # Anchored to repo root so it doesn't also match src/data/
 /data/
 /results/
+/docs/TRANSFORMER_TRAINING_SESSION.md
+/docs/TRANSFORMER_HANDOFF.md
 
 # pybaseball request cache
 .pybaseball/
