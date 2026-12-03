@@ -8,7 +8,10 @@ venv/
 # Data (pulled from Statcast, regenerable — don't commit)
 # Anchored to repo root so it doesn't also match src/data/
 /data/
-/results/
+/results/*
+
+# Except the built chart page, so it can be opened without the models
+!/results/charts/
 
 # pybaseball request cache
 .pybaseball/

@@ -9,6 +9,9 @@ pyarrow>=14.0       # efficient Parquet storage for pitch-level data
 scikit-learn>=1.3   # metrics in src/evaluation (log_loss, top_k_accuracy_score, etc.)
 xgboost>=2.0        # src/models/tabular/xgb.py (QuantileDMatrix + DataIter streaming)
 
+# Charts
+plotly>=5.24        # src/visualization (interactive charts + HTML viewer)
+
 # The transformer (src/models/transformer). CPU build; install with
 #   pip install --index-url https://download.pytorch.org/whl/cpu torch
 torch>=2.2

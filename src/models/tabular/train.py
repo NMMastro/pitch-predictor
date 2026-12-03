@@ -71,10 +71,7 @@ def run(model_name: str, target: str, split: str, dry_run: bool) -> None:
     fitted, info = model.fit(train_chunks, (val[FEATURE_COLUMNS], train_labels(val, target)), len(classes))
     train_seconds = round(time.time() - start)
 
-    proba = model.predict_proba(fitted, rows[FEATURE_COLUMNS]).astype(np.float64)
-    proba /= proba.sum(axis=1, keepdims=True)  # float32 models; sum to 1 at float64
-    if target == "zone":
-        proba = to_statcast_zones(proba, rows["is_LHB"].to_numpy() == 1)
+    proba = predict(model, fitted, target, rows)
     metrics = evaluate(labels(rows[label]), proba, classes)
     print(f"  log_loss={metrics['log_loss']:.4f}  acc={metrics['accuracy']:.4f}  "
           f"top2={metrics['top2_accuracy']:.4f}  macro_f1={metrics['macro_f1']:.4f}  "
@@ -86,6 +83,15 @@ def run(model_name: str, target: str, split: str, dry_run: bool) -> None:
         log_run(RESULTS / "scoreboard.jsonl", metrics, model=model_name, target=target, split=split,
                 train_seconds=train_seconds, model_path=str(path), **info)
         print(f"  saved {path}")
+
+
+def predict(model, fitted, target: str, rows: pd.DataFrame) -> np.ndarray:
+    """Class probabilities for ``rows``, in the target's class order (Statcast's zones)."""
+    proba = model.predict_proba(fitted, rows[FEATURE_COLUMNS]).astype(np.float64)
+    proba /= proba.sum(axis=1, keepdims=True)  # float32 models; sum to 1 at float64
+    if target == "zone":
+        proba = to_statcast_zones(proba, rows["is_LHB"].to_numpy() == 1)
+    return proba
 
 
 # --- loading ------------------------------------------------------------------
