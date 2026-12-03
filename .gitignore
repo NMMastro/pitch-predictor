@@ -4,11 +4,15 @@ __pycache__/
 .venv/
 venv/
 .pytest_cache/
+.ipynb_checkpoints/
 
-# Data (pulled from Statcast, regenerable — don't commit)
-# Anchored to repo root so it doesn't also match src/data/
+# Generated data, training artifacts, and demo builds
 /data/
 /results/
+/demo/build/
+/demo/rounds.csv
+
+# Local training notes
 /docs/TRANSFORMER_TRAINING_SESSION.md
 /docs/TRANSFORMER_HANDOFF.md
 
@@ -18,8 +22,11 @@ venv/
 # OS
 .DS_Store
 
+# Local design tool settings and caches
+/.impeccable/config.local.json
+/.impeccable/hook.cache.json
+/.impeccable/hook.pending.json
 
-
-# local testing 
+# Local experiments
 list_features.py
-notebooks/
+/notebooks/

@@ -4,6 +4,8 @@
 **Report date:** November 11, 2026  
 **Scope:** First single-pitcher experiments using Max Scherzer
 
+This report records the original single-pitcher experiments and the limitations at the time. See the [GPU training guide](TRANSFORMER_GPU_TRAINING.md) for current training commands and the [demo guide](../demo/README.md) for current prediction exports.
+
 ## Overview
 
 We have built an end-to-end transformer pipeline that predicts the type of the upcoming pitch using pre-pitch game context and a sequence of earlier pitches. The pipeline trains models, selects checkpoints using validation log loss, evaluates them, and saves results. A command-line demo loads a preserved checkpoint and displays predictions for held-out pitches.
@@ -206,9 +208,9 @@ The model uses context and history together. We have not yet completed matched c
 6. **Demo and evaluation probabilities differ in handling unused classes.** The training evaluator restricts probabilities to the five training classes and renormalizes them; the demo currently applies softmax over all ten classes directly. Align these paths before presenting demo probabilities as identical to scored probabilities.
 7. **No demonstrated advantage over a matched regression baseline yet.** The teammate's R work needs the same evaluation rows, class handling, and probability metrics before a fair comparison can be made.
 
-## 7. Current demo model
+## 7. Demo used in these experiments
 
-`demo_prediction.py` explicitly loads:
+The original `demo_prediction.py` loaded:
 
 ```text
 results/overnight/20261110_224536/checkpoints/pitch_type_w256_seed1.pt
@@ -216,7 +218,7 @@ results/overnight/20261110_224536/checkpoints/pitch_type_w256_seed1.pt
 
 This is the preserved 256-pitch, seed-1 model selected at epoch 6. It is the best recorded validation-log-loss run. The generic `results/checkpoints/pitch_type_w256.pt` file has since been replaced by another experiment, so it should not be assumed to contain the same model.
 
-The demo displays a requested number of held-out 2025 examples, their actual pitch types, the top three predictions, and accuracy over those displayed examples. That small displayed sample is illustrative and should not substitute for full-split metrics.
+The script displayed a requested number of held-out 2025 examples, their actual pitch types, the top three predictions, and accuracy over those displayed examples. The sample illustrated predictions from that checkpoint.
 
 ## 8. Recommended next experiments
 
@@ -234,10 +236,8 @@ The next milestone is a reproducible comparison showing whether the transformer 
 - `results/scoreboard.jsonl`: ten recorded runs, validation metrics, and test log loss.
 - `results/overnight/20261110_224536/logs/`: epoch-by-epoch logs and printed test metrics for the six-run grid.
 - `results/overnight/20261110_224536/checkpoints/`: preserved grid models and their architecture metadata.
-- `src/model/transformer.py`: architecture.
-- `src/model/config.py`: model and training settings.
-- `src/model/train.py`: optimization, checkpoint selection, probability restriction, and scoring.
-- `src/model/dataset.py` and `src/features/sequence_features.py`: dataset construction and inputs.
+- `src/models/transformer/transformer.py`: architecture.
+- `src/models/transformer/config.py`: model and training settings.
+- `src/models/transformer/train.py`: optimization, checkpoint selection, probability restriction, and scoring.
+- `src/models/transformer/dataset.py` and `src/features/sequence_features.py`: dataset construction and inputs.
 - `docs/DESIGN_DECISIONS.md`: taxonomy, splits, eligibility rules, and project decisions.
-- `tests/run_overnight_experiments.sh`: experiment grid and artifact preservation.
-- `demo_prediction.py`: current demo checkpoint and prediction display.
