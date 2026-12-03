@@ -43,7 +43,7 @@ CONTEXT_COLUMNS = [
     "game_date", "game_pk", "game_type", "home_team", "away_team",
     "inning", "inning_topbot", "at_bat_number", "pitch_number", "outs_when_up",
     "balls", "strikes", "on_1b", "on_2b", "on_3b", "bat_score", "fld_score",
-    "pitcher", "player_name", "p_throws", "batter", "stand",
+    "pitcher", "player_name", "p_throws", "batter", "stand", "n_thruorder_pitcher",
 ]
 # From the clean table: measured from the pitch.
 ACTUAL_COLUMNS = ["release_speed", "plate_x", "plate_z", "description", "events"]

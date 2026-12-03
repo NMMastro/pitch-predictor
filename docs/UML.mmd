@@ -31,6 +31,7 @@ flowchart TB
         TRN["train.py<br/><i>load, fit, score, log, save</i>"]
         LR["logreg.py<br/><i>logistic regression</i>"]
         XGB["xgb.py<br/><i>XGBoost</i>"]
+        PRD["predict.py<br/><i>best saved model →<br/>val / test probabilities</i>"]
     end
 
     subgraph EVAL["src/evaluation/ — scoring (EXISTS)"]
@@ -48,10 +49,12 @@ flowchart TB
     subgraph RESULTS["📊 results/ (git-ignored)"]
         SB["scoreboard.jsonl<br/><i>per-run metrics</i>"]
         MOD["models/<br/><i>fitted logreg / xgb</i>"]
+        PREDS["predictions/<br/><i>one row per pitch: context,<br/>actual, probabilities</i>"]
         CK["checkpoints/<br/><i>trained weights</i>"]
     end
 
     subgraph CONSUME["Consumers"]
+        VIZ["src/visualization/ (EXISTS)<br/><i>one function per chart →<br/>results/charts/index.html</i>"]
         DEMO["demo / dashboard (PLANNED)<br/><i>uses SAME sequence_features + predict</i>"]
     end
 
@@ -71,6 +74,14 @@ flowchart TB
     BL -- "probabilities" --> MET
     TRN -- "probabilities" --> MET
     TRN --> MOD
+    MOD --> PRD
+    FEAT --> PRD
+    CLEAN -. "context" .-> PRD
+    PRD --> PREDS
+    PREDS --> DEMO
+    PREDS --> VIZ
+    SB --> VIZ
+    MOD -. "feature importance" .-> VIZ
     ENC --> SEQ
     SCH -. "classes, keys, columns" .-> CL
     SCH -.-> ENC
@@ -107,7 +118,7 @@ flowchart TB
     classDef data fill:#e7f1ff,stroke:#0d6efd,color:#111
     classDef contract fill:#f0e6ff,stroke:#8540f5,color:#111
 
-    class FS,FST,EP,SCH,CL,ENC,TAB,SEQ,BL,TRN,LR,XGB,MET,TST,CFG,DS,NET,TR exists
+    class FS,FST,EP,SCH,CL,ENC,TAB,SEQ,BL,TRN,LR,XGB,PRD,VIZ,MET,TST,CFG,DS,NET,TR exists
     class PR,DEMO planned
-    class RAW,PIT,CLEAN,FEAT,SB,MOD,CK data
+    class RAW,PIT,CLEAN,FEAT,SB,MOD,PREDS,CK data
     class DD contract
