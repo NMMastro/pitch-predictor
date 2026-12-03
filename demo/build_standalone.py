@@ -1,7 +1,8 @@
-"""Package the current demo and rounds.csv for opening directly in a browser."""
+"""Package the Good Run demo for opening directly in a browser."""
 
 import argparse
 import base64
+import re
 from pathlib import Path
 
 DEMO = Path(__file__).resolve().parent
@@ -21,6 +22,22 @@ def build(output: Path, rounds: Path) -> None:
     init = f'globalThis.embeddedRoundsCSV = new TextDecoder().decode(Uint8Array.from(atob("{csv64}"), c => c.charCodeAt(0)));'
     html = (DEMO / "index.html").read_text(encoding="utf-8")
     css = (DEMO / "styles.css").read_text(encoding="utf-8")
+
+    # Keep locally hosted matchup stills and chart art available in a standalone export.
+    def asset_data_url(filename: str) -> str:
+        image = (DEMO / "assets" / filename).read_bytes()
+        encoded = base64.b64encode(image).decode("ascii")
+        return f"data:image/webp;base64,{encoded}"
+
+    def inline_css_asset(match: re.Match[str]) -> str:
+        return f'url("{asset_data_url(match[1])}")'
+
+    css = re.sub(r'url\("\./assets/([\w-]+\.webp)"\)', inline_css_asset, css)
+    app = re.sub(
+        r"'\./assets/([\w-]+\.webp)'",
+        lambda match: repr(asset_data_url(match[1])),
+        app,
+    )
     assets = {
         '<link rel="stylesheet" href="./styles.css">': f'<style>{css}</style>',
         '<script type="module" src="./app.js"></script>': f'<script type="module">{init}\n{app}</script>',
@@ -36,7 +53,7 @@ def build(output: Path, rounds: Path) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rounds", type=Path, default=DEMO / "rounds.csv")
-    parser.add_argument("--output", type=Path, default=DEMO / "build" / "beat-the-pitch-model.html")
+    parser.add_argument("--rounds", type=Path, default=DEMO / "goodrun.csv")
+    parser.add_argument("--output", type=Path, default=DEMO / "build" / "goodrun.html")
     args = parser.parse_args()
     build(args.output, args.rounds)

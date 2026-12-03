@@ -1,14 +1,33 @@
 import { MODELS, PITCHES, parseRounds } from './data.js';
 
 const game = document.querySelector('#game');
+const roundProgress = document.querySelector('#round-progress');
 const dateFormat = new Intl.DateTimeFormat('en-US', {
   month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
 });
 const modelKeys = Object.keys(MODELS);
 const svgNS = 'http://www.w3.org/2000/svg';
+// The game and at-bat identify the same matchup across consecutive pitches.
+const matchupPosters = new Map([
+  ['813024:1', 'scherzer-ohtani'],
+  ['813024:2', 'scherzer-smith'],
+  ['813024:17', 'scherzer-hernandez'],
+  ['813024:92', 'bieber-rojas'],
+  ['813024:93', 'bieber-ohtani'],
+  ['813024:94', 'bieber-smith'],
+  ['813024:95', 'bieber-freeman'],
+]);
+const playerVisuals = new Map([
+  ['Max Scherzer', { portrait: 'scherzer' }],
+  ['Shane Bieber', { portrait: 'bieber' }],
+  ['Will Smith', { portrait: 'smith', bats: 'right' }],
+  ['Enrique Hernández', { portrait: 'hernandez', bats: 'right' }],
+  ['Shohei Ohtani', { portrait: 'ohtani', bats: 'left' }],
+  ['Miguel Rojas', { portrait: 'rojas', bats: 'right' }],
+  ['Freddie Freeman', { portrait: 'freeman', bats: 'left' }],
+]);
 const icons = {
   arrow: '<path d="M3 8h10m-4-4 4 4-4 4"/>',
-  play: '<path d="m6 3 7 5-7 5z"/>',
   replay: '<path d="M2.5 5.5V2.8m0 2.7h2.8m-2.7 0a5.7 5.7 0 1 1-.2 4.8"/>',
   external: '<path d="M8 3h5v5m0-5L7 9m5 1v3H3V4h3"/>',
 };
@@ -70,27 +89,97 @@ function ordinal(value) {
   return `${value}${lastTwo >= 11 && lastTwo <= 13 ? 'th' : suffixes[value % 10] ?? 'th'}`;
 }
 
+function scorePips(label, active, total) {
+  const row = el('div', 'pip-group');
+  row.setAttribute('aria-hidden', 'true');
+  row.append(el('span', '', label));
+  for (let i = 0; i < total; i += 1) {
+    row.append(el('span', i < active ? 'pip filled' : 'pip'));
+  }
+  return row;
+}
+
+function teamScores(round) {
+  const scores = el('span', 'team-scores');
+  scores.setAttribute('aria-label', `${round.away} ${round.gameState.awayScore}, ${round.home} ${round.gameState.homeScore}`);
+  [
+    [round.away, round.gameState.awayScore],
+    [round.home, round.gameState.homeScore],
+  ].forEach(([team, value]) => {
+    const teamScore = el('span', 'team-score');
+    teamScore.setAttribute('aria-hidden', 'true');
+    teamScore.append(el('span', 'score-team', team), el('span', 'score-value', String(value)));
+    scores.append(teamScore);
+  });
+  return scores;
+}
+
+function baseState(state) {
+  const occupied = [
+    ['first', state.onFirst],
+    ['second', state.onSecond],
+    ['third', state.onThird],
+  ].filter(([, present]) => present).map(([base]) => base);
+  const description = occupied.length === 0
+    ? 'Bases empty.'
+    : `${occupied.length === 1 ? 'Runner' : 'Runners'} on ${occupied.length === 3
+      ? `${occupied[0]}, ${occupied[1]} and ${occupied[2]}`
+      : occupied.join(' and ')}.`;
+  const stateNode = el('span', 'base-state');
+  const diamond = el('span', 'base-diamond');
+  diamond.setAttribute('aria-hidden', 'true');
+  [['second', state.onSecond], ['third', state.onThird], ['first', state.onFirst]]
+    .forEach(([base, present]) => diamond.append(el('span', `base base-${base}${present ? ' occupied' : ''}`)));
+  stateNode.append(diamond, el('span', 'sr-only', description));
+  return stateNode;
+}
+
+function playerCard(name, role) {
+  const player = el('div', 'player');
+  const visual = playerVisuals.get(name);
+  if (visual) {
+    const portrait = el('span', `player-image portrait-${visual.portrait}`);
+    portrait.setAttribute('aria-hidden', 'true');
+    player.append(portrait);
+  }
+  player.append(el('span', 'player-role', role), el('span', 'player-name', name));
+  return player;
+}
+
 function matchup(round) {
-  const context = el('div', 'matchup');
+  const context = el('section', 'matchup');
+  context.setAttribute('aria-label', 'Pitcher and batter matchup');
+  const atBatId = round.id.slice(0, round.id.lastIndexOf(':'));
+  const poster = matchupPosters.get(atBatId);
   const names = el('div', 'players');
-  const pitcher = el('div', 'player');
-  const batter = el('div', 'player');
-  pitcher.append(el('span', 'tag', 'Pitcher'), el('span', 'player-name', round.pitcher));
-  batter.append(el('span', 'tag', 'Batter'), el('span', 'player-name', round.batter));
-  names.append(pitcher, el('span', 'versus', 'vs'), batter);
+  if (poster) names.classList.add(`matchup-${poster}`);
+  names.append(playerCard(round.pitcher, 'Pitcher'), el('span', 'versus', 'vs'), playerCard(round.batter, 'Batter'));
+
   const details = el('div', 'match-details');
-  const count = el('div', 'count');
-  const countNumber = el('span', 'count-number', `${round.balls}–${round.strikes}`);
-  countNumber.setAttribute('aria-hidden', 'true');
-  count.append(el('span', 'tag', 'Count'), countNumber,
-    el('span', 'sr-only', `${round.balls} balls, ${round.strikes} strikes`));
-  const inning = el('div', 'inning');
-  inning.append(el('span', 'tag', 'Inning'), el('span', 'inning-number', `${round.half} ${ordinal(round.inning)}`));
   const date = el('div', 'game-date');
   const dateText = el('time', 'date-text', dateFormat.format(round.date));
   dateText.dateTime = round.date.toISOString().slice(0, 10);
   date.append(el('span', 'teams', `${round.away} at ${round.home}`), dateText);
-  details.append(count, inning, date);
+
+  const score = el('div', 'scorebug');
+  const count = el('span', 'count-number', `${round.balls}–${round.strikes}`);
+  count.setAttribute('aria-hidden', 'true');
+  if (round.gameState) score.append(teamScores(round), baseState(round.gameState));
+  const countPips = [scorePips('B', round.balls, 3), scorePips('S', round.strikes, 2)];
+  if (round.gameState?.outs !== null && round.gameState?.outs !== undefined) {
+    countPips.push(scorePips('O', round.gameState.outs, 2));
+  }
+  const countDescription = `${round.balls} balls, ${round.strikes} strikes`
+    + (round.gameState?.outs !== null && round.gameState?.outs !== undefined
+      ? `, ${round.gameState.outs} outs`
+      : '');
+  score.append(
+    ...countPips,
+    count,
+    el('span', 'sr-only', countDescription),
+    el('span', 'inning-number', `${round.half} ${ordinal(round.inning)}`),
+  );
+  details.append(date, score);
   context.append(names, details);
   return context;
 }
@@ -102,14 +191,93 @@ function svgElement(tag, attributes, content = '') {
   return node;
 }
 
-function plot(round, reveal) {
+function batterStance(bats, center, plateY) {
+  const flip = bats === 'left' ? -1 : 1;
+  // The source crop is 710 × 1536. Its visible body runs from the helmet at
+  // y=170 to the cleat soles at y=1525; the bat and transparent edge are not
+  // used to size or anchor the player.
+  const sourceWidth = 710;
+  const sourceHeight = 1536;
+  const soleY = 1525;
+  const imageHeight = 300;
+  const imageWidth = imageHeight * sourceWidth / sourceHeight;
+  const stance = svgElement('g', {
+    class: 'batter-stance',
+    'aria-hidden': 'true',
+    transform: `translate(${center} ${plateY}) scale(${flip} 1)`,
+  });
+  stance.append(svgElement('image', {
+    class: 'batter-cutout',
+    href: './assets/batter-ready.webp',
+    x: -imageWidth / 2,
+    y: -imageHeight * soleY / sourceHeight,
+    width: imageWidth,
+    height: imageHeight,
+    preserveAspectRatio: 'xMidYMax meet',
+    decoding: 'async',
+  }));
+  return stance;
+}
+
+function baseballMarker(number) {
+  const ball = svgElement('g', { class: 'pitch-ball', 'aria-hidden': 'true' });
+  ball.append(
+    svgElement('circle', { r: 12, class: 'pitch-dot' }),
+    svgElement('path', {
+      class: 'ball-seams',
+      d: 'M-8 -8Q-5 0-8 8M8 -8Q5 0 8 8 M-9 -4l3-1m-3 9 3 1 M9 -4l-3-1m3 9-3 1',
+    }),
+    svgElement('text', {
+      'text-anchor': 'middle',
+      'dominant-baseline': 'central',
+      class: 'pitch-order',
+    }, String(number)),
+  );
+  return ball;
+}
+
+function layoutPitchLabels(pitches, width, height) {
+  const badgeSpacing = 36;
+  const edgePadding = 18;
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const nearby = pitches.map(pitch => pitches.filter(other => other !== pitch && distance(pitch, other) < badgeSpacing));
+  const labels = pitches.map((pitch, index) => nearby[index].length ? null : pitch);
+
+  // Leave clear pitches in place. Fan out crowded labels while keeping their locations fixed.
+  pitches.forEach((pitch, index) => {
+    if (labels[index]) return;
+    const away = nearby[index].reduce((sum, other) => ({
+      x: sum.x + pitch.x - other.x,
+      y: sum.y + pitch.y - other.y,
+    }), { x: 0, y: 0 });
+    const direction = Math.hypot(away.x, away.y) ? Math.atan2(away.y, away.x) : -Math.PI / 2;
+
+    for (let radius = 28; radius < Math.hypot(width, height); radius += 14) {
+      const slots = Math.ceil(2 * Math.PI * radius / 16);
+      for (let slot = 0; slot < slots; slot += 1) {
+        const angle = direction + (2 * Math.PI * slot / slots);
+        const candidate = { x: pitch.x + radius * Math.cos(angle), y: pitch.y + radius * Math.sin(angle) };
+        if (candidate.x < edgePadding || candidate.x > width - edgePadding
+          || candidate.y < edgePadding || candidate.y > height - edgePadding) continue;
+        if (pitches.some(other => distance(candidate, other) < edgePadding)) continue;
+        if (labels.some(label => label && distance(candidate, label) < badgeSpacing)) continue;
+        labels[index] = candidate;
+        return;
+      }
+    }
+    labels[index] = pitch;
+  });
+  return labels;
+}
+
+function plot(round, reveal, animate) {
   const points = round.previousPitches;
   const width = 460;
   const height = 310;
   const halfPlate = 17 / 24;
   const xLimit = Math.max(2.1, ...points.map(({ x }) => Math.abs(x) + 0.27));
-  const bottom = Math.min(0, ...points.map(({ z }) => z - 0.23));
-  const top = Math.max(round.top + 0.75, ...points.map(({ z }) => z + 0.25));
+  const bottom = Math.min(round.bottom - 0.55, ...points.map(({ z }) => z - 0.23));
+  const top = Math.max(round.top + 0.45, ...points.map(({ z }) => z + 0.25));
   const scale = Math.min((width - 96) / (2 * xLimit), (height - 41) / (top - bottom));
   const xCoordinate = x => width / 2 + x * scale;
   const yCoordinate = z => 10 + ((height - 41) - (top - bottom) * scale) / 2 + (top - z) * scale;
@@ -119,17 +287,19 @@ function plot(round, reveal) {
   const zoneBottom = yCoordinate(round.bottom);
   const zoneWidth = zoneRight - zoneLeft;
   const zoneHeight = zoneBottom - zoneTop;
-  const svg = svgElement('svg', { viewBox: `0 0 ${width} ${height}`, role: 'img', 'aria-labelledby': 'zone-title zone-description' });
+  const bats = playerVisuals.get(round.batter)?.bats;
+  const svg = svgElement('svg', { viewBox: `0 0 ${width} ${height}`, role: 'group', 'aria-labelledby': 'zone-title', 'aria-describedby': 'zone-description' });
   svg.append(
     svgElement('title', { id: 'zone-title' }, 'Strike zone from the catcher’s view'),
     svgElement('desc', { id: 'zone-description' },
       'Locations in feet from the center of home plate and above the ground. '
+      + (bats ? `${round.batter} bats ${bats}-handed and stands on the ${bats === 'left' ? 'right' : 'left'} of the plate from this view. ` : '')
       + points.map(({ n, type, x, z }) => `Pitch ${n}, ${PITCHES[type]}, horizontal ${x}, height ${z}.`).join(' ')
       + (reveal ? ` Next pitch: ${PITCHES[round.actual]}, horizontal ${round.x}, height ${round.z}.` : '')),
   );
-  const measurementY = yCoordinate(Math.max(0, bottom));
+  const measurementY = yCoordinate(bottom);
   svg.append(
-    svgElement('path', { d: `M42 ${measurementY}H418 M230 10V${measurementY}`, class: 'plot-guide' }),
+    svgElement('path', { d: `M66 ${measurementY}H394 M230 10V${measurementY}`, class: 'plot-guide' }),
     svgElement('rect', { x: zoneLeft, y: zoneTop, width: zoneWidth, height: zoneHeight, class: 'zone-rect' }),
   );
 
@@ -139,80 +309,89 @@ function plot(round, reveal) {
     svg.append(svgElement('path', { d: `M${col} ${zoneTop}V${zoneBottom} M${zoneLeft} ${row}H${zoneRight}`, class: 'zone-grid' }));
   }
 
-  [1, 2, 3, 4].filter(mark => mark >= bottom && mark <= top).forEach(mark => {
-    const y = yCoordinate(mark);
-    svg.append(
-      svgElement('path', { d: `M42 ${y}h7`, class: 'plot-tick' }),
-      svgElement('text', { x: 33, y, class: 'plot-axis', 'text-anchor': 'end', 'dominant-baseline': 'central' }, `${mark} ft`),
-    );
-  });
   const plateCenter = width / 2;
   const plateY = Math.min(measurementY + 7, height - 19);
+  if (bats) {
+    // From the catcher's view, a right-handed batter stands to the left.
+    const side = bats === 'right' ? -1 : 1;
+    const visualGroundY = Math.min(measurementY + 30, height - 14);
+    svg.append(batterStance(bats, plateCenter + side * (zoneWidth / 2 + 74), visualGroundY));
+  }
   svg.append(svgElement('path', {
-    d: `M${plateCenter - 21} ${plateY}h42v7l-21 9-21-9z`,
+    d: `M${plateCenter - 17} ${plateY}h34v7l-17 9-17-9z`,
     class: 'home-plate',
   }));
 
-  points.forEach(point => {
-    const x = xCoordinate(point.x);
-    const y = yCoordinate(point.z);
-    const marker = svgElement('g', { class: 'past-marker' });
-    marker.append(
-      svgElement('title', {}, `Pitch ${point.n} · ${PITCHES[point.type]}`),
-      svgElement('circle', { cx: x, cy: y, r: 13 }),
-      svgElement('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, point.n),
-    );
-    svg.append(marker);
-  });
-
+  const pitches = points.map(({ n, type, x, z }) => ({
+    n, type, x: xCoordinate(x), y: yCoordinate(z),
+  })).sort((a, b) => a.n - b.n);
   if (reveal) {
     const trueX = xCoordinate(round.x);
     const trueY = yCoordinate(round.z);
     const x = Math.max(53, Math.min(width - 53, trueX));
     const y = Math.max(21, Math.min(height - 38, trueY));
-    const outside = x !== trueX || y !== trueY;
-    const marker = svgElement('g', { class: 'actual-marker', transform: `translate(${x} ${y})` });
-    marker.append(
-      svgElement('title', {}, `Pitch ${round.pitch} · ${PITCHES[round.actual]}${outside ? ' · beyond the plot scale' : ''}`),
-      svgElement('circle', { r: 21, class: 'actual-ring' }),
-      svgElement('circle', { r: 14, class: 'actual-dot' }),
-      svgElement('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central' }, round.pitch),
-    );
-    if (outside) {
-      const angle = Math.atan2(trueY - y, trueX - x) * 180 / Math.PI;
-      marker.append(svgElement('path', { d: 'M23 -4l5 4-5 4z', transform: `rotate(${angle})`, class: 'outside-arrow' }));
-    }
-    svg.append(marker);
+    pitches.push({
+      n: round.pitch, type: round.actual, x, y, actual: true,
+      outside: x !== trueX || y !== trueY,
+      angle: Math.atan2(trueY - y, trueX - x) * 180 / Math.PI,
+    });
   }
+
+  const labels = layoutPitchLabels(pitches, width, height);
+  const anchors = svgElement('g', { 'aria-hidden': 'true' });
+  const markers = svgElement('g', {});
+  pitches.forEach((pitch, index) => {
+    const { n, type, x, y, actual, outside, angle } = pitch;
+    const label = labels[index];
+    if (label !== pitch) {
+      anchors.append(
+        svgElement('line', { x1: x, y1: y, x2: label.x, y2: label.y, class: 'pitch-leader' }),
+        svgElement('circle', { cx: x, cy: y, r: 3, class: 'pitch-anchor', 'data-pitch': type }),
+      );
+    }
+    const description = `${actual ? 'Actual pitch' : 'Pitch'} ${n}: ${PITCHES[type]}${outside ? ' (beyond the plot scale)' : ''}`;
+    const marker = svgElement('g', {
+      class: actual ? (animate ? 'actual-marker arriving' : 'actual-marker') : 'past-marker',
+      'data-pitch': type,
+      role: 'img',
+      'aria-label': description,
+      tabindex: 0,
+      transform: `translate(${label.x} ${label.y})`,
+    });
+    marker.append(svgElement('title', {}, description), svgElement('circle', { r: 17, class: 'marker-hit' }));
+    if (actual) marker.append(svgElement('circle', { r: 16, class: 'actual-ring' }));
+    marker.append(baseballMarker(n));
+    if (outside) {
+      marker.append(svgElement('path', { d: 'M20 -3l5 3-5 3z', transform: `rotate(${angle})`, class: 'outside-arrow' }));
+    }
+    markers.append(marker);
+  });
+  svg.append(anchors, markers);
   return svg;
 }
 
-function chart(round, reveal) {
-  const frame = el('figure', 'zone-frame');
+function chart(round, reveal, animate = false) {
+  const frame = el('figure', 'zone-frame strike-zone');
   const header = el('div', 'zone-header');
   header.append(el('h2', '', 'Strike zone'), el('span', '', 'Catcher’s view'));
-  frame.append(header, plot(round, reveal));
-
-  const legend = el('figcaption', 'zone-legend');
-  if (round.previousPitches.length) {
-    const history = el('ol', 'pitch-history');
-    history.setAttribute('aria-label', 'Earlier pitches in this at-bat');
-    round.previousPitches.forEach(({ n, type }) => {
-      const item = el('li');
-      item.append(el('span', 'legend-number', String(n)), el('span', '', PITCHES[type]));
-      history.append(item);
+  const caption = el('figcaption', 'plot-caption');
+  if (!round.previousPitches.length) caption.append(el('span', 'empty-history', 'First pitch of the at-bat.'));
+  const diagram = plot(round, reveal, animate);
+  const hint = el('span', 'plot-hint');
+  hint.setAttribute('aria-hidden', 'true');
+  diagram.querySelectorAll('.past-marker, .actual-marker').forEach(marker => {
+    const show = () => { hint.textContent = marker.getAttribute('aria-label'); };
+    const clear = () => { hint.textContent = ''; };
+    marker.addEventListener('pointerenter', show);
+    marker.addEventListener('pointerleave', () => {
+      if (document.activeElement !== marker) clear();
     });
-    legend.append(history);
-  } else {
-    legend.append(el('p', 'empty-history', 'First pitch of the at-bat.'));
-  }
-
-  if (reveal) {
-    const actual = el('span', 'chart-actual');
-    actual.append(el('span', 'legend-number actual-number', String(round.pitch)), el('span', '', 'Actual pitch'));
-    legend.append(actual);
-  }
-  frame.append(legend);
+    marker.addEventListener('focus', show);
+    marker.addEventListener('blur', clear);
+    marker.addEventListener('click', () => marker.focus({ preventScroll: true }));
+  });
+  caption.append(hint);
+  frame.append(header, diagram, caption);
   return frame;
 }
 
@@ -275,12 +454,11 @@ function playClip() {
 
 function choicePanel(round) {
   const panel = el('section', 'call-panel');
-  const heading = title('h2', 'Call the pitch');
-  const help = el('p', 'panel-help', 'Use the count and earlier pitches to make your pick.');
+  const heading = title('h2', 'What’s the next pitch?');
   const fieldset = el('fieldset', 'choices');
   const legend = el('legend', 'sr-only', 'Your next pitch prediction');
   fieldset.append(legend);
-  const lock = button('Lock in & watch', () => {
+  const lock = button('Lock in', () => {
     if (!pick || phase !== 'pick') return;
     guesses[roundIndex] = pick;
     phase = 'watch';
@@ -288,10 +466,11 @@ function choicePanel(round) {
     render();
     playClip();
     focusStage('.clip-frame');
-  }, { symbol: 'play' });
+  });
   lock.disabled = !pick;
   round.choices.forEach(code => {
     const label = el('label', 'choice');
+    label.dataset.pitch = code;
     const input = el('input');
     input.type = 'radio';
     input.name = 'pitch-choice';
@@ -302,13 +481,15 @@ function choicePanel(round) {
       lock.disabled = false;
     });
     const choice = el('span', 'choice-label');
-    choice.append(el('span', 'radio-mark'), el('span', '', PITCHES[code]));
+    choice.append(el('span', 'choice-dot'), el('span', '', PITCHES[code]));
     label.append(input, choice);
     fieldset.append(label);
   });
   const actions = el('div', 'actions');
   actions.append(lock);
-  panel.append(heading, help, fieldset, actions);
+  const controls = el('div', 'pitch-controls');
+  controls.append(fieldset, actions);
+  panel.append(heading, controls);
   return panel;
 }
 
@@ -316,15 +497,15 @@ function reveal() {
   if (phase !== 'watch') return;
   phase = 'result';
   showVideo = false;
-  render();
-  focusStage();
+  render({ animatePitch: true });
+  focusStage(undefined, { preventScroll: true });
+  game.querySelector('.strike-zone').scrollIntoView({ block: 'nearest' });
 }
 
 function watchPanel() {
   const panel = el('section', 'call-panel watch-panel');
   panel.append(
     title('h2', 'Watch the pitch'),
-    el('p', 'panel-help', 'Watch the clip, then see how your call compares with the models.'),
     pickSummary(pick),
     button('Show result', reveal, { symbol: 'arrow' }),
   );
@@ -467,9 +648,8 @@ function resultPanel(round) {
   const outcome = round.outcome.replaceAll('_', ' ');
   const resultDetails = el('p', 'panel-help');
   resultDetails.append(
-    document.createTextNode(outcome.charAt(0).toUpperCase() + outcome.slice(1)),
-    el('span', 'result-divider', '·'),
-    document.createTextNode(`Your call: ${PITCHES[pick]}`),
+    el('span', '', outcome.charAt(0).toUpperCase() + outcome.slice(1)),
+    el('span', '', `Your call: ${PITCHES[pick]}`),
   );
   result.append(heading, status, resultDetails);
   const actions = el('div', 'result-actions');
@@ -545,23 +725,24 @@ function leaderboard() {
   return board;
 }
 
-function focusStage(selector = '.call-panel h2') {
-  game.querySelector(selector)?.focus();
+function focusStage(selector = '.call-panel h2', options) {
+  document.querySelector(selector)?.focus(options);
 }
 
-function render() {
+function render({ animatePitch = false } = {}) {
+  roundProgress.replaceChildren(progress(phase === 'final'));
   if (phase === 'final') {
-    game.replaceChildren(progress(true), leaderboard());
+    game.replaceChildren(leaderboard());
     return;
   }
 
   const round = rounds[roundIndex];
   const grid = el('div', 'game-grid');
   const visual = el('div', 'visual-panel');
-  visual.append(showVideo ? clip(round) : chart(round, phase === 'result'));
+  visual.append(showVideo ? clip(round) : chart(round, phase === 'result', animatePitch));
   const panel = phase === 'pick' ? choicePanel(round) : phase === 'watch' ? watchPanel() : resultPanel(round);
   grid.append(visual, panel);
-  game.replaceChildren(progress(), matchup(round), grid);
+  game.replaceChildren(matchup(round), grid);
 }
 
 async function load() {
@@ -570,7 +751,7 @@ async function load() {
   try {
     let source = globalThis.embeddedRoundsCSV;
     if (typeof source !== 'string') {
-      const response = await fetch('./rounds.csv');
+      const response = await fetch('./goodrun.csv');
       if (!response.ok) throw new Error(`Rounds request failed: HTTP ${response.status}`);
       source = await response.text();
     }

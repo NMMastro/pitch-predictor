@@ -42,6 +42,16 @@ If the session expired, recreate it with the same `colab new` command. When the 
   --window 256 --seed 2 --epochs 3 --run-name all-pitchers-w256-seed2 --resume
 ```
 
+## Compare with pitcher pitch mix
+
+Use an idle Colab GPU session to start a separate three-epoch run. This uses the same 256-pitch window, full historical context, seed 2, and batch size 128 as the control.
+
+```bash
+bash colab/train_pitch_mix.sh -s pitch-training-new
+```
+
+The experiment adds 50 smoothed probabilities to the current pitch's context. Each of the ten pitch classes gets a share for career to date, last 200 pitches, this game, this count, and batter handedness. The percentages use only earlier pitches, with a league prior based on earlier dates. Add `--resume` to continue this same experiment. For a direct local training command, add `--pitch-mix` with `--pitcher 0` and use a dedicated checkpoint directory.
+
 ## Google Colab in the browser
 
 1. Open [train_all_pitchers.ipynb](../colab/train_all_pitchers.ipynb) in Colab and select a GPU under **Runtime → Change runtime type**.

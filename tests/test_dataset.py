@@ -15,6 +15,7 @@ import torch
 from conftest import SYNTHETIC_MIN_PRIOR, SYNTHETIC_PITCHERS
 from features.schema import PITCH_CLASSES
 from features.sequence_features import build_dataset
+from features.tabular_features import SLICES, league_mixes, pitcher_type_mix_array, pitcher_types
 from models.transformer.config import TrainConfig
 from models.transformer.dataset import (
     BATCH_KEYS,
@@ -35,6 +36,32 @@ def splits(synthetic_clean_path):
 @pytest.fixture(scope="module")
 def raw(synthetic_clean_path) -> pd.DataFrame:
     return pd.read_parquet(synthetic_clean_path)
+
+
+def test_pitch_mix_matches_tabular_and_excludes_the_current_pitch():
+    table = pd.DataFrame({
+        "rid": [0, 2, 3, 1, 4],
+        "pitcher": [10, 10, 10, 20, 20],
+        "game_date": pd.to_datetime(["2024-04-01"] * 3 + ["2024-04-01", "2024-04-02"]),
+        "game_pk": [1, 1, 1, 2, 3],
+        "type_code": [0, 1, 1, 2, 2],
+        "zone_code": [0, 0, 0, 0, 0],
+        "pitcher_prior_pitches": [0, 1, 2, 0, 1],
+        "is_LHB": [0, 1, 0, 0, 0],
+        "balls": [0, 1, 0, 0, 0],
+        "strikes": [0, 0, 0, 0, 0],
+    })
+    chronological = table.sort_values("rid")
+    expected = pitcher_types(chronological, league_mixes(chronological)[0])
+    actual = pitcher_type_mix_array(table)
+    np.testing.assert_allclose(actual, expected.iloc[table["rid"], :-1].to_numpy())
+    np.testing.assert_allclose(actual.reshape(len(table), len(SLICES), -1).sum(axis=2), 1, atol=1e-6)
+    table.loc[1, "type_code"] = 7
+    changed = pitcher_type_mix_array(table)
+    np.testing.assert_array_equal(actual[:2], changed[:2])
+    np.testing.assert_array_equal(actual[3], changed[3])  # same-day league prior
+    assert not np.array_equal(actual[2], changed[2])
+    assert not np.array_equal(actual[4], changed[4])
 
 
 # --- which rows are examples --------------------------------------------------

@@ -239,11 +239,17 @@ def run(
 
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
     suffix = "_history_context" if model.config.history_context else ""
+    if model.config.n_pitch_mix:
+        suffix += "_pitch_mix"
     stem = f"pitch_type_w{splits.window}{suffix}"
     checkpoint = checkpoint_dir / f"{stem}.pt"
     latest = checkpoint_dir / f"{stem}_last.pt"
+    saved_config = asdict(model.config)
+    if not model.config.n_pitch_mix:
+        # Preserve the settings of any no-mix runs already on Drive.
+        saved_config.pop("n_pitch_mix")
     inference_metadata = {
-        "model_config": asdict(model.config),
+        "model_config": saved_config,
         "train_classes": classes,
         "window": splits.window,
     }
@@ -348,6 +354,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--history-context", action="store_true",
         help="include each historical pitch's pre-pitch context in its token",
     )
+    data.add_argument(
+        "--pitch-mix", action="store_true",
+        help="add smoothed pitcher pitch-type percentages to the current context (requires --pitcher 0)",
+    )
 
     net = parser.add_argument_group("model")
     net.add_argument("--d-model", type=int, default=ModelConfig.d_model)
@@ -368,7 +378,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--checkpoint-dir", type=Path, default=CHECKPOINT_DIR)
     parser.add_argument("--resume", action="store_true", help="continue from the last completed epoch in --checkpoint-dir")
     parser.add_argument("--no-log", action="store_true", help="skip the scoreboard row")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.pitch_mix and args.pitcher != 0:
+        parser.error("--pitch-mix requires --pitcher 0")
+    return args
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -388,6 +401,7 @@ def main(argv: list[str] | None = None) -> None:
 
     splits = load_splits(
         args.clean, args.pitcher or None, args.window, history_context=args.history_context,
+        pitch_mix=args.pitch_mix,
     )
     print(f"\n{splits.summary()}\n")
 
@@ -405,6 +419,7 @@ def main(argv: list[str] | None = None) -> None:
             classes=result["classes"],
             window=splits.window,
             history_context=splits.history_context,
+            pitch_mix=bool(splits.n_pitch_mix),
             baseline_log_loss=result["baseline"]["log_loss"],
             test_log_loss=result["test"]["log_loss"],
             **{f"cfg_{k}": v for k, v in asdict(train_config).items()},

@@ -9,6 +9,6 @@ Predict the next baseball pitch type from the pitcher's previous pitches and the
 
 Call three of Max Scherzer’s pitches from Game 7 of the 2025 World Series. Each round plays the matching MLB broadcast clip and compares your call with the saved predictions.
 
-Run `python3 demo/build_standalone.py` and open `demo/build/beat-the-pitch-model.html`. The game runs from the file. Video playback uses MLB’s servers.
+Run `python3 demo/build_standalone.py` and open `demo/build/goodrun.html`. The game runs from the file. Video playback uses MLB’s servers.
 
-To serve the demo directly from its editable CSV, run `python3 -m http.server 4173 --bind 127.0.0.1 --directory demo` and open <http://127.0.0.1:4173>. Refresh the page after replacing `demo/rounds.csv`, or rebuild the standalone copy. [Round selection and model-weight instructions](demo/README.md)
+To serve the demo directly from its editable CSV, run `python3 -m http.server 4173 --bind 127.0.0.1 --directory demo` and open <http://127.0.0.1:4173>. Refresh the page after updating `demo/goodrun.csv`, or rebuild the standalone copy. [Round selection and model-weight instructions](demo/README.md)

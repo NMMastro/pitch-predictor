@@ -217,10 +217,13 @@ class PitchTransformer(nn.Module):
             in_features=config.d_model,
             out_features=config.n_classes,
         )
+        self.pitch_mix = nn.Linear(config.n_pitch_mix, config.d_model, bias=False) if config.n_pitch_mix else None
 
     def forward(self, batch: dict[str, torch.Tensor]) -> torch.Tensor:
         # Build the current situation's single token: (B, 1, d_model).
         context = self.context(batch["ctx_cat"], batch["ctx_num"])
+        if self.pitch_mix is not None:
+            context = context + self.pitch_mix(batch["pitch_mix"]).unsqueeze(1)
 
         # Build one token per previous pitch: (B, W, d_model).
         sequence = self.sequence(batch["seq_cat"], batch["seq_num"])
@@ -268,6 +271,7 @@ def build_model(splits, config: ModelConfig | None = None) -> PitchTransformer:
         "n_ctx_numeric": splits.n_ctx_numeric,
         "n_classes": splits.n_classes,
         "history_context": splits.history_context,
+        "n_pitch_mix": splits.n_pitch_mix,
     })
     return PitchTransformer(config)
 

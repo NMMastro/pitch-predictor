@@ -69,6 +69,7 @@ from sklearn.preprocessing import StandardScaler
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from features.encode import encode  # noqa: E402
+from features.tabular_features import pitcher_type_mix_array  # noqa: E402
 from features.schema import (  # noqa: E402
     CLEAN_PATH,
     ENCODED_PRE_PITCH_COLUMNS,
@@ -399,7 +400,7 @@ def _check(arrays: dict[str, np.ndarray]) -> None:
 
 def build(
     path: str | Path = CLEAN_PATH, pitcher: int | None = None, verbose: bool = True,
-    *, compact: bool = False,
+    *, compact: bool = False, pitch_mix: bool = False,
 ) -> dict:
     """Load -> encode -> code -> ids -> missing flags -> scale.
 
@@ -407,7 +408,11 @@ def build(
     its rows line up with :func:`build_sequences`, the two scalers fit on its
     train rows, and the embedding vocabulary sizes.
     """
+    if pitch_mix and pitcher is not None:
+        raise ValueError("Pitch mix requires all pitchers to compute the league prior")
     columns = _INPUT_COLUMNS if compact else None
+    if compact and pitch_mix:
+        columns = [*_INPUT_COLUMNS, "game_date"]
     table = encode(load(path, pitcher, columns=columns)).sort_values(PITCHER_CHRONO_KEYS, ignore_index=True)
     table = add_codes(table)
     table = encode_ids(table)
@@ -428,7 +433,10 @@ def build(
             rows=("rid", "size"), eligible=("eligible", "sum")
         )
         print(counts.to_string())
-    return {"table": table, "scalers": scalers, "vocab_sizes": vocab_sizes(table)}
+    result = {"table": table, "scalers": scalers, "vocab_sizes": vocab_sizes(table)}
+    if pitch_mix:
+        result["pitch_mix"] = pitcher_type_mix_array(table)
+    return result
 
 
 def build_dataset(

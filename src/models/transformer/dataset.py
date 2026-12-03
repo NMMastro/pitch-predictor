@@ -97,6 +97,8 @@ class PitchDataset(Dataset):
             "ctx_num": torch.from_numpy(self.arrays["ctx_num"][rows]),
             "y": torch.from_numpy(self.arrays["y"][rows]),
         }
+        if "pitch_mix" in self.arrays:
+            batch["pitch_mix"] = torch.from_numpy(self.arrays["pitch_mix"][rows])
         return {key: value[0] for key, value in batch.items()} if indices.ndim == 0 else batch
 
     def __repr__(self) -> str:
@@ -128,6 +130,8 @@ class SplitData:
     def __init__(self, data: dict, *, history_context: bool = False) -> None:
         table = data["table"]
         self.arrays = build_sequence_sources(table)
+        if "pitch_mix" in data:
+            self.arrays["pitch_mix"] = data["pitch_mix"]
         self.table = table[["rid", "pitcher", "pitcher_code", "split", "eligible"]].copy()
         self.vocab_sizes = data["vocab_sizes"]
         self.window = data["window"]
@@ -154,6 +158,11 @@ class SplitData:
     @property
     def n_ctx_numeric(self) -> int:
         return self.arrays["ctx_num"].shape[-1]
+
+    @property
+    def n_pitch_mix(self) -> int:
+        mix = self.arrays.get("pitch_mix")
+        return 0 if mix is None else mix.shape[-1]
 
     @property
     def n_classes(self) -> int:
@@ -183,11 +192,12 @@ def load_splits(
     verbose: bool = True,
     *,
     history_context: bool = False,
+    pitch_mix: bool = False,
 ) -> SplitData:
     """Build shared per-pitch features and wrap them as three lazy splits."""
     if window < 1:
         raise ValueError("window must be at least 1")
-    data = build(clean_path, pitcher, verbose, compact=True)
+    data = build(clean_path, pitcher, verbose, compact=True, pitch_mix=pitch_mix)
     return SplitData({**data, "window": window}, history_context=history_context)
 
 

@@ -7,6 +7,7 @@ import csv
 import json
 import math
 import sys
+from numbers import Real
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.parse import parse_qs, urlsplit
@@ -15,12 +16,13 @@ from uuid import UUID
 import numpy as np
 import pandas as pd
 import torch
+from pyarrow import ArrowInvalid
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from features.schema import PITCH_CLASSES, PITCH_KEY
 from models.transformer.config import SCHERZER, ModelConfig, TrainConfig
-from models.transformer.dataset import load_splits, make_loaders
+from models.transformer.dataset import PitchDataset, load_splits, make_loaders
 from models.transformer.train import predict_proba, restrict
 from models.transformer.transformer import build_model
 
@@ -33,10 +35,18 @@ MANIFEST_FIELDS = [
     *PITCH_KEY, "pitcher_id", "batter_id", "pitcher", "batter", "play_id", "category",
     *URL_FIELDS,
 ]
-ROUND_FIELDS = [
+LEGACY_ROUND_FIELDS = [
     *PITCH_KEY, "date", "pitcher", "batter", "balls", "strikes", "inning", "half",
     "away", "home", "sz_bot", "sz_top", "history", "choices", "actual", "plate_x",
     "plate_z", "outcome", "category", "transformer", "xgb", "logreg", *URL_FIELDS,
+]
+RUNNER_FIELDS = ["on_1b", "on_2b", "on_3b"]
+PRE_PITCH_SCORE_FIELDS = ["bat_score", "fld_score", "home_score_diff", "bat_score_diff"]
+PRE_PITCH_INTEGER_FIELDS = [*RUNNER_FIELDS, *PRE_PITCH_SCORE_FIELDS, "outs_when_up"]
+PRE_PITCH_SOURCE_FIELDS = [*PRE_PITCH_INTEGER_FIELDS, "inning_topbot"]
+ROUND_FIELDS = [
+    *LEGACY_ROUND_FIELDS, *RUNNER_FIELDS, "runner_count", "home_score", "away_score",
+    *PRE_PITCH_SCORE_FIELDS, "outs_when_up",
 ]
 CANDIDATE_OBSERVED_FIELDS = [
     *PITCH_KEY, "pitch_class", "game_date", "game_type", "balls", "strikes",
@@ -106,7 +116,9 @@ def category_for(prediction, requested: str = "") -> str:
     return next((name for name, applies in categories.items() if applies), "")
 
 
-def keyed_csv(path: Path, required_fields: list[str]) -> dict[tuple[int, ...], dict[str, str]]:
+def keyed_csv(
+    path: Path, required_fields: list[str], *, strip_values: bool = True,
+) -> dict[tuple[int, ...], dict[str, str]]:
     rows = {}
     with path.open(newline="", encoding="utf-8-sig") as stream:
         reader = csv.DictReader(stream)
@@ -116,7 +128,8 @@ def keyed_csv(path: Path, required_fields: list[str]) -> dict[tuple[int, ...], d
         for row in reader:
             if None in row or any(value is None for value in row.values()):
                 raise ValueError(f"{path}:{reader.line_num} has the wrong number of columns")
-            row = {column: value.strip() for column, value in row.items()}
+            if strip_values:
+                row = {column: value.strip() for column, value in row.items()}
             key = tuple(int(row[column]) for column in PITCH_KEY)
             if min(key) < 1 or key in rows:
                 raise ValueError(f"{path}:{reader.line_num} duplicates or has an invalid pitch key {key}")
@@ -145,8 +158,6 @@ def read_footage(path: Path) -> dict[tuple[int, ...], dict[str, str]]:
                     host == "mlb.com" or host.endswith((".mlb.com", ".mlbstatic.com"))
                 ):
                     raise ValueError(f"{key}: {field} must use an HTTPS MLB host")
-    if len(clips) != len(CATEGORIES):
-        raise ValueError(f"{path}: expected exactly three pitch keys")
     return clips
 
 
@@ -219,20 +230,64 @@ def infer_tabular(name: str, weights: Path, features_path: Path, pitches: pd.Dat
     return [compact_json(dict(zip(PITCH_CLASSES, row, strict=True))) for row in probabilities]
 
 
+def pre_pitch_context(key: tuple[int, ...], pitch: pd.Series) -> dict[str, int]:
+    location = ", ".join(f"{field}={value}" for field, value in zip(PITCH_KEY, key, strict=True))
+    state = {}
+    for field in PRE_PITCH_INTEGER_FIELDS:
+        value = pitch.get(field)
+        if pd.isna(value):
+            raise ValueError(f"{location}: missing pre-pitch {field}")
+        if not isinstance(value, Real) or not math.isfinite(value) or value != int(value):
+            raise ValueError(f"{location}: pre-pitch {field} must be an integer, got {value!r}")
+        state[field] = int(value)
+
+    for field in RUNNER_FIELDS:
+        if state[field] not in (0, 1):
+            raise ValueError(f"{location}: pre-pitch {field} must be a 0 or 1 occupancy flag")
+    state["runner_count"] = sum(state[field] for field in RUNNER_FIELDS)
+    if not 0 <= state["outs_when_up"] <= 2:
+        raise ValueError(f"{location}: pre-pitch outs_when_up must be between 0 and 2")
+
+    half = pitch.get("inning_topbot")
+    if pd.isna(half):
+        raise ValueError(f"{location}: missing pre-pitch inning_topbot")
+    if half not in ("Top", "Bot"):
+        raise ValueError(f"{location}: invalid inning_topbot {half!r}")
+    bat, fld = state["bat_score"], state["fld_score"]
+    if min(bat, fld) < 0:
+        raise ValueError(f"{location}: pre-pitch batting and fielding scores must be nonnegative")
+    # The clean table stores batting/fielding scores. Away bats in the top half.
+    home, away = (fld, bat) if half == "Top" else (bat, fld)
+    for field, expected in (("bat_score_diff", bat - fld), ("home_score_diff", home - away)):
+        if state[field] != expected:
+            raise ValueError(f"{location}: pre-pitch {field} is {state[field]}, expected {expected}")
+    return {**state, "home_score": home, "away_score": away}
+
+
+def read_round_pitches(path: Path, columns, filters, keys) -> pd.DataFrame:
+    try:
+        return pd.read_parquet(path, columns=columns, filters=filters)
+    except ArrowInvalid as exc:
+        raise ValueError(
+            f"Could not read source data for (game_pk, at_bat_number, pitch_number) {list(keys)}: {exc}"
+        ) from exc
+
+
 def observed_fields(clean_path: Path, key: tuple[int, ...], clip: dict[str, str]) -> dict:
     game_pk, at_bat_number, pitch_number = key
     columns = [
         *PITCH_KEY, "game_date", "pitcher", "batter", "balls", "strikes", "inning",
-        "inning_topbot", "away_team", "home_team", "sz_bot", "sz_top", "pitch_class",
+        *PRE_PITCH_SOURCE_FIELDS, "away_team", "home_team", "sz_bot", "sz_top", "pitch_class",
         "plate_x", "plate_z", "events", "description", "bb_type",
     ]
-    pa = pd.read_parquet(clean_path, columns=columns, filters=[
+    pa = read_round_pitches(clean_path, columns, [
         ("game_pk", "=", game_pk), ("at_bat_number", "=", at_bat_number),
         ("pitch_number", "<=", pitch_number),
-    ]).set_index("pitch_number").sort_index()
+    ], [key]).set_index("pitch_number").sort_index()
     if not pa.index.is_unique or pitch_number not in pa.index:
         raise ValueError(f"{key}: expected a unique pitch in the Statcast plate appearance")
     actual = pa.loc[pitch_number]
+    context = pre_pitch_context(key, actual)
     for person in ("pitcher", "batter"):
         if int(clip[f"{person}_id"]) != int(actual[person]):
             raise ValueError(f"{key}: footage {person} ID does not match Statcast")
@@ -271,6 +326,7 @@ def observed_fields(clean_path: Path, key: tuple[int, ...], clip: dict[str, str]
         "plate_z": float(actual.plate_z),
         "outcome": outcome,
         **{field: clip[field] for field in URL_FIELDS},
+        **context,
     }
 
 
@@ -289,6 +345,8 @@ def tabular_predictions(args, pitches: pd.DataFrame) -> dict[str, list[str]]:
 
 def make_rounds(args, candidates: pd.DataFrame) -> list[dict]:
     clips = read_footage(args.manifest)
+    if len(clips) != len(CATEGORIES):
+        raise ValueError(f"{args.manifest}: expected exactly three pitch keys")
     keys = list(clips)
     missing = set(keys) - set(candidates.index)
     if missing:
@@ -316,22 +374,81 @@ def make_rounds(args, candidates: pd.DataFrame) -> list[dict]:
     return rounds
 
 
-def update_rounds(args) -> list[dict]:
-    rounds = keyed_csv(args.output, ROUND_FIELDS)
-    if {row["category"] for row in rounds.values()} != CATEGORIES or len(rounds) != len(CATEGORIES):
-        raise ValueError("Expected three existing demo rounds with one round in each category")
-    pitches = pd.read_parquet(
-        args.clean, columns=[*PITCH_KEY, "rid", "pitch_class"],
-        filters=[
-            ("pitcher", "=", SCHERZER), ("split", "=", "test"), ("game_year", "=", 2025),
+def match_existing_rounds(args):
+    rounds = keyed_csv(args.output, LEGACY_ROUND_FIELDS, strip_values=False)
+    clips = read_footage(args.manifest)
+    if not rounds or rounds.keys() != clips.keys():
+        raise ValueError("The footage and rounds CSVs must list the same pitch keys")
+    pitches = read_round_pitches(
+        args.clean, [*PITCH_KEY, "rid", "pitch_class", "pitcher", "batter", *PRE_PITCH_SOURCE_FIELDS],
+        [
+            ("split", "=", "test"), ("game_year", "=", 2025),
             ("eligible", "=", True), ("game_pk", "in", sorted({key[0] for key in rounds})),
         ],
+        rounds,
     ).set_index(PITCH_KEY)
-    if not pitches.index.is_unique or set(rounds) - set(pitches.index):
-        raise ValueError("Existing rounds must have unique eligible 2025 Scherzer test pitch keys")
+    if not pitches.index.is_unique:
+        raise ValueError(f"Duplicate test pitch keys (game_pk, at_bat_number, pitch_number): "
+                         f"{pitches.index[pitches.index.duplicated()].unique().tolist()}")
+    missing = set(rounds) - set(pitches.index)
+    if missing:
+        raise ValueError(f"Missing eligible 2025 test pitches (game_pk, at_bat_number, pitch_number): {sorted(missing)}")
     pitches = pitches.loc[list(rounds)]
-    if any(pitches.at[key, "pitch_class"] != row["actual"] for key, row in rounds.items()):
-        raise ValueError("An existing round's actual pitch class does not match Statcast")
+    for key, row in rounds.items():
+        pitch, clip = pitches.loc[key], clips[key]
+        if pitch.pitch_class != row["actual"]:
+            raise ValueError(f"{key}: the actual pitch class does not match Statcast")
+        for person in ("pitcher", "batter"):
+            if int(clip[f"{person}_id"]) != pitch[person] or clip[person] != row[person]:
+                raise ValueError(f"{key}: the {person} does not match Statcast and the footage manifest")
+        if any(row[field] != clip[field] for field in URL_FIELDS):
+            raise ValueError(f"{key}: the round URLs do not match the footage manifest")
+        row.update(pre_pitch_context(key, pitch))
+    return rounds, pitches
+
+
+def update_transformer(args) -> list[dict]:
+    rounds, pitches = match_existing_rounds(args)
+    saved = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
+    config = ModelConfig(**saved["model_config"])
+    # The all-pitcher model needs global training vocabularies and scalers.
+    splits = load_splits(args.clean, None, saved["window"], verbose=False,
+                         history_context=config.history_context, pitch_mix=bool(config.n_pitch_mix))
+    model = build_model(splits, config)
+    if model.config != config or splits.train_classes != saved["train_classes"]:
+        raise ValueError("The checkpoint does not match the all-pitcher dataset")
+    model.load_state_dict(saved["state_dict"])
+    test_ids = pd.Index(splits.table["rid"].iloc[splits.test.rows])
+    positions = test_ids.get_indexer(pitches["rid"])
+    if (positions < 0).any() or np.any(
+        np.asarray(PITCH_CLASSES)[splits.test.labels[positions]] != pitches["pitch_class"].to_numpy()
+    ):
+        raise ValueError("The selected test pitches and labels are out of alignment")
+    selected = PitchDataset(splits.arrays, splits.test.rows[positions], window=splits.window,
+                            history_context=splits.history_context)
+    probabilities = restrict(predict_proba(model, [selected[list(range(len(selected)))]]), splits.train_classes)
+    if not np.isfinite(probabilities).all() or not np.allclose(probabilities.sum(axis=1), 1):
+        raise ValueError("The Transformer produced invalid probabilities")
+    for row, scores in zip(rounds.values(), probabilities, strict=True):
+        scores_by_class = dict(zip(splits.class_names, scores, strict=True))
+        first, second = sorted(scores_by_class, key=scores_by_class.get, reverse=True)[:2]
+        confidence = scores_by_class[first]
+        if confidence - scores_by_class[second] <= CLOSE_GAP:
+            category = "close"
+        elif first == row["actual"]:
+            category = "correct"
+        elif confidence >= CONFIDENT_TOP:
+            category = "confident_wrong"
+        else:
+            category = ""
+        row.update(transformer=compact_json(scores_by_class), category=category,
+                   choices=compact_json(splits.class_names))
+    print(f"Scored {len(rounds)} test pitches with checkpoint epoch {saved.get('epoch', 'unknown')}")
+    return list(rounds.values())
+
+
+def update_rounds(args) -> list[dict]:
+    rounds, pitches = match_existing_rounds(args)
     tabular = tabular_predictions(args, pitches)
     for index, row in enumerate(rounds.values()):
         for name, probabilities in tabular.items():
@@ -359,25 +476,41 @@ def write_csv(path: Path, fields: list[str], rows) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--clean", type=Path, required=True, help="Path to the original clean pitch parquet")
-    parser.add_argument("--checkpoint", type=Path, help="Scherzer Transformer inference checkpoint")
+    parser.add_argument("--checkpoint", type=Path, help="Transformer inference checkpoint")
     parser.add_argument("--manifest", type=Path, default=DEMO / "footage.csv")
-    parser.add_argument("--output", type=Path, default=DEMO / "rounds.csv")
+    parser.add_argument("--output", type=Path, help="Demo CSV to write or update (default for updates: goodrun.csv)")
     parser.add_argument("--candidates", type=Path, help="Also write all keyed eligible 2025 predictions")
     parser.add_argument("--candidates-only", action="store_true", help="Skip the three-round export")
-    parser.add_argument("--update-models", action="store_true", help="Add tabular predictions to the existing --output CSV")
+    updates = parser.add_mutually_exclusive_group()
+    updates.add_argument("--update-models", action="store_true", help="Add tabular predictions to the existing --output CSV")
+    updates.add_argument("--update-transformer", action="store_true", help="Rescore existing rounds with an all-pitcher checkpoint")
+    updates.add_argument("--update-context", action="store_true", help="Append pre-pitch runner, score and out fields to the existing --output CSV")
     parser.add_argument("--tabular-features", type=Path, help="Tabular features built from --clean")
     for name in ("xgb", "logreg"):
         options = parser.add_mutually_exclusive_group()
         options.add_argument(f"--{name}-predictions", type=Path, help="Keyed CSV of genuine pitch-type probabilities")
         options.add_argument(f"--{name}-weights", type=Path, help="Trusted saved repo pitch-type model")
     args = parser.parse_args()
+    if args.update_context or args.update_models or args.update_transformer:
+        args.output = args.output or DEMO / "goodrun.csv"
+    elif not args.candidates_only and args.output is None:
+        parser.error("--output is required when creating a new rounds CSV")
     if args.update_models:
         if not (args.xgb_weights or args.xgb_predictions or args.logreg_weights or args.logreg_predictions):
             parser.error("--update-models requires at least one tabular model input")
         if args.candidates or args.candidates_only:
             parser.error("--update-models cannot be combined with a candidate export")
-    elif not args.checkpoint:
+    elif not (args.update_context or args.checkpoint):
         parser.error("--checkpoint is required to export Transformer predictions")
+    if args.update_transformer and (args.candidates or args.candidates_only):
+        parser.error("--update-transformer cannot be combined with a candidate export")
+    if args.update_context:
+        if args.candidates or args.candidates_only:
+            parser.error("--update-context cannot be combined with a candidate export")
+        rounds, _ = match_existing_rounds(args)
+        write_csv(args.output, ROUND_FIELDS, rounds.values())
+        print(f"Updated pre-pitch context for {len(rounds)} demo rounds in {args.output}")
+        return
     if args.candidates_only and not args.candidates:
         parser.error("--candidates-only requires --candidates")
     if (args.xgb_weights or args.logreg_weights) and not args.tabular_features:
@@ -389,6 +522,10 @@ def main() -> None:
         return
 
     torch.set_num_threads(4)
+    if args.update_transformer:
+        write_csv(args.output, ROUND_FIELDS, update_transformer(args))
+        print(f"Updated Transformer predictions in {args.output}")
+        return
     candidates = transformer_predictions(args.clean, args.checkpoint)
     if args.candidates:
         rows = candidates.reset_index()[CANDIDATE_FIELDS].to_dict(orient="records")

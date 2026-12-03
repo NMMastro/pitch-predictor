@@ -85,6 +85,7 @@ def main() -> None:
     parser.add_argument("--epochs", type=int, help="Passes over the training set (defaults to the notebook setting)")
     parser.add_argument("--run-name", help="Use this folder name under Drive's pitch-predictor/results")
     parser.add_argument("--resume", action="store_true", help="Continue an existing named run to the total --epochs target")
+    parser.add_argument("--pitch-mix", action="store_true", help="Add pitcher pitch-type percentages to the current context")
     parser.add_argument(
         "--no-history-context", action="store_true",
         help="Run the baseline without historical context, keeping the other notebook settings",
@@ -139,6 +140,8 @@ print(f'Synced {{len(sources)}} source files to {{checkout}}')
         cells[0] += f"\nRUN_NAME = {args.run_name!r}"
     if args.resume:
         cells[0] += "\nRESUME = True"
+    if args.pitch_mix:
+        cells[0] += "\nPITCH_MIX = True"
     if args.no_history_context:
         cells[0] += "\nHISTORY_CONTEXT = False"
     program = "\n\n".join([sync, *cells])

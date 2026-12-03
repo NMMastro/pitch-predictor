@@ -163,6 +163,29 @@ def pitcher_types(df: pd.DataFrame, league_types: np.ndarray) -> pd.DataFrame:
     return pd.DataFrame(columns)
 
 
+def pitcher_type_mix_array(table: pd.DataFrame) -> np.ndarray:
+    """The five tabular type mixes, aligned to a table sorted by pitcher and rid.
+
+    Compute the league prior across all pitchers, then process one pitcher at a
+    time to avoid keeping full-dataset counts for all five slices in memory.
+    """
+    n_classes = len(PITCH_CLASSES)
+    codes = table["type_code"].to_numpy()
+    _, days = np.unique(table["game_date"].to_numpy(), return_inverse=True)
+    league_by_day = _mix_before_each_day(days, codes, n_classes)
+    result = np.empty((len(table), len(SLICES) * n_classes), dtype=np.float32)
+    pitchers = table["pitcher"].to_numpy()
+    boundaries = np.r_[0, np.flatnonzero(pitchers[1:] != pitchers[:-1]) + 1, len(table)]
+    for start, end in zip(boundaries[:-1], boundaries[1:], strict=True):
+        rows = slice(start, end)
+        mixes = _slice_mixes(
+            table.iloc[rows], one_hot(codes[rows], n_classes), league_by_day[days[rows]],
+        )
+        for index, name in enumerate(SLICES):
+            result[rows, index * n_classes : (index + 1) * n_classes] = mixes[name]
+    return result
+
+
 def pitcher_zones(df: pd.DataFrame, league_zones: np.ndarray) -> pd.DataFrame:
     """The pitcher's zone mix (batter's view) over his earlier pitches, five ways."""
     mixes = _slice_mixes(df, one_hot(df["zone_code"], len(ZONE_CLASSES)), league_zones)

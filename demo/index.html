@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f1eee6">
+  <meta name="theme-color" content="#000000">
   <meta name="description" content="Read the count, call the pitch, and see how your prediction compares with the models.">
   <title>Beat the Pitch Model</title>
   <link rel="stylesheet" href="./styles.css">
@@ -11,29 +11,19 @@
 </head>
 <body>
   <a class="skip-link" href="#game">Skip to the game</a>
-  <header class="masthead wrap">
-    <div class="wordmark">
-      <svg width="29" height="29" viewBox="0 0 29 29" fill="none" aria-hidden="true">
-        <circle cx="14.5" cy="14.5" r="13" stroke="currentColor" stroke-width="1.5"/>
-        <path d="M6 4.8c6.1 4.9 6.1 14.5 0 19.4M23 4.8c-6.1 4.9-6.1 14.5 0 19.4M9 8l3-1M10.6 12l3-.4m-3 5.4 3 .4M9 21l3 1m8-14-3-1m1.4 5-3-.4m3 5.4-3 .4M20 21l-3 1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
-      </svg>
-      Pitch Predictor
-    </div>
-    <span class="masthead-meta">Three rounds · About a minute</span>
-  </header>
   <main class="wrap">
-    <div class="intro">
-      <h1>Beat the Pitch Model</h1>
-      <p>Read the count, call the next pitch, and see how your pick stacks up.</p>
-    </div>
+    <header class="masthead">
+      <h1>Pitch Predictor</h1>
+      <div id="round-progress"></div>
+    </header>
     <section id="game" aria-label="Pitch prediction game" tabindex="-1">
       <div class="load-state" role="status">Loading the first matchup…</div>
-      <noscript><p>Enable JavaScript to play the three-round pitch challenge.</p></noscript>
+      <noscript><p>Enable JavaScript to play the pitch challenge.</p></noscript>
     </section>
   </main>
   <footer class="wrap footer">
     <span>Pitch data from MLB Statcast</span>
-    <span>Pitch Predictor · Data Science Club</span>
+    <span>Data Science Club</span>
   </footer>
 </body>
 </html>
