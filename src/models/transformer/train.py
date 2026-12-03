@@ -18,7 +18,9 @@ slicing those columns out and renormalising.
 Usage:
     python src/models/transformer/train.py                        # Scherzer, window 64
     python src/models/transformer/train.py --epochs 20 --window 400
+    python src/models/transformer/train.py --window 512 --history-context
     python src/models/transformer/train.py --pitcher 0            # every pitcher (slow)
+    python src/models/transformer/train.py --epochs 3 --resume   # continue with the original settings
 """
 
 from __future__ import annotations
@@ -38,6 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from evaluation import evaluate, log_run  # noqa: E402
 from features.schema import CLEAN_PATH, PITCH_CLASSES  # noqa: E402
+from models.transformer.checkpoint import RESUME_VERSION, atomic_save, capture_rng, dataset_digest, restore_rng  # noqa: E402
 from models.transformer.config import SCHERZER, ModelConfig, TrainConfig  # noqa: E402
 from models.transformer.dataset import load_splits, make_loaders  # noqa: E402
 from models.transformer.transformer import build_model, count_parameters  # noqa: E402
@@ -210,9 +213,11 @@ def baseline_proba(class_counts: np.ndarray, n_rows: int) -> np.ndarray:
 
 def run(
     splits, model_config: ModelConfig, train_config: TrainConfig,
-    *, checkpoint_dir: Path = CHECKPOINT_DIR,
+    *, checkpoint_dir: Path = CHECKPOINT_DIR, resume: bool = False,
 ) -> dict:
     """Train, keep the best epoch by validation log loss, and score it."""
+    if train_config.epochs < 1:
+        raise ValueError("--epochs must be at least 1")
     set_seed(train_config.seed)
     train_loader, val_loader, test_loader = make_loaders(splits, train_config)
 
@@ -224,7 +229,8 @@ def run(
     print(f"baseline (train pitch mix)  val log loss {base['log_loss']:.4f}  "
           f"accuracy {base['accuracy']:.3f}\n")
 
-    model = build_model(splits, model_config).to(train_config.device)
+    device = torch.device(train_config.device)
+    model = build_model(splits, model_config).to(device)
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=train_config.lr, weight_decay=train_config.weight_decay
     )
@@ -232,42 +238,94 @@ def run(
     print(f"{count_parameters(model):,} trainable parameters on {next(model.parameters()).device}\n")
 
     checkpoint_dir.mkdir(parents=True, exist_ok=True)
-    checkpoint = checkpoint_dir / f"pitch_type_w{splits.window}.pt"
+    suffix = "_history_context" if model.config.history_context else ""
+    if model.config.n_pitch_mix:
+        suffix += "_pitch_mix"
+    stem = f"pitch_type_w{splits.window}{suffix}"
+    checkpoint = checkpoint_dir / f"{stem}.pt"
+    latest = checkpoint_dir / f"{stem}_last.pt"
+    saved_config = asdict(model.config)
+    if not model.config.n_pitch_mix:
+        # Preserve the settings of any no-mix runs already on Drive.
+        saved_config.pop("n_pitch_mix")
+    inference_metadata = {
+        "model_config": saved_config,
+        "train_classes": classes,
+        "window": splits.window,
+    }
+    settings = {
+        **inference_metadata,
+        "training": {key: value for key, value in asdict(train_config).items() if key != "epochs"},
+        "dataset": dataset_digest(splits),
+    }
     best = {"log_loss": float("inf"), "epoch": -1}
+    best_weights = {}
+    completed_epoch = 0
+    if resume and latest.is_file():
+        saved = torch.load(latest, map_location="cpu", weights_only=True)
+        if saved.get("version") != RESUME_VERSION:
+            raise ValueError(f"Unsupported resume checkpoint format: {latest}")
+        if saved["settings"] != settings:
+            mismatches = [key for key, value in settings.items() if saved["settings"].get(key) != value]
+            raise ValueError(f"Resume settings differ from the saved run: {', '.join(mismatches)}")
+        completed_epoch = saved["epoch"]
+        if train_config.epochs < completed_epoch:
+            raise ValueError(f"--epochs is the total target and must be at least {completed_epoch}")
+        model.load_state_dict(saved["state_dict"])
+        optimizer.load_state_dict(saved["optimizer"])
+        best, best_weights = saved["best"], saved["best_weights"]
+        restore_rng(saved["rng"], device)
+        del saved
+        print(f"Resuming after epoch {completed_epoch} from {latest}\n")
+    elif resume:
+        if any(checkpoint_dir.glob("*.pt")):
+            raise FileNotFoundError(
+                f"No matching resume checkpoint at {latest}. A weights-only checkpoint cannot resume training."
+            )
+        print("No epoch completed in this run. Starting at epoch 1.\n")
 
-    for epoch in range(1, train_config.epochs + 1):
+    for epoch in range(completed_epoch + 1, train_config.epochs + 1):
         start = time.time()
         train_loss = train_one_epoch(model, train_loader, optimizer, criterion, train_config)
         val = score(y_val, predict_proba(model, val_loader), classes)
 
-        flag = ""
-        if val["log_loss"] < best["log_loss"]:
+        improved = val["log_loss"] < best["log_loss"]
+        current_weights = model.state_dict()
+        if improved:
             best = {**val, "epoch": epoch}
-            torch.save(
-                {
-                    "state_dict": model.state_dict(),
-                    "model_config": asdict(model.config),
-                    "train_classes": classes,
-                    "window": splits.window,
-                    "epoch": epoch,
-                },
-                checkpoint,
-            )
-            flag = "  <- best"
+            best_weights = {key: tensor.detach().to("cpu", copy=True) for key, tensor in current_weights.items()}
+        # The resume file commits the epoch and its best weights together, so
+        # an interruption between writes cannot lose the best epoch.
+        atomic_save({
+            "version": RESUME_VERSION,
+            "settings": settings,
+            "epoch": epoch,
+            "state_dict": best_weights if improved else current_weights,
+            "optimizer": optimizer.state_dict(),
+            "rng": capture_rng(device),
+            "best": best,
+            "best_weights": best_weights,
+        }, latest)
+        if improved:
+            atomic_save({**inference_metadata, "state_dict": best_weights, "epoch": best["epoch"]}, checkpoint)
+        flag = "  <- best" if improved else ""
 
         print(f"epoch {epoch:3d}  train {train_loss:.4f}  val {val['log_loss']:.4f}  "
               f"acc {val['accuracy']:.3f}  top2 {val['top2_accuracy']:.3f}  "
               f"{time.time() - start:.0f}s{flag}")
 
     if best["epoch"] < 0:
-        raise RuntimeError("no epochs ran; --epochs must be at least 1")
+        raise RuntimeError("no finite validation result was saved")
+
+    # Repair the inference file if an earlier interruption happened after the
+    # resume state was committed but before the best checkpoint was published.
+    if resume:
+        atomic_save({**inference_metadata, "state_dict": best_weights, "epoch": best["epoch"]}, checkpoint)
 
     print(f"\nbest epoch {best['epoch']}, val log loss {best['log_loss']:.4f} "
           f"vs baseline {base['log_loss']:.4f} -> saved {checkpoint}")
 
-    # Load the saved tensors through CPU memory to avoid duplicating the saved
-    # weights on the GPU. load_state_dict copies them into the existing model.
-    model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True)["state_dict"])
+    model.load_state_dict(best_weights)
     y_test = splits.test.labels
     test = score(y_test, predict_proba(model, test_loader), classes)
     print(f"test log loss {test['log_loss']:.4f}  accuracy {test['accuracy']:.3f}  "
@@ -279,6 +337,7 @@ def run(
         "val": best,
         "test": test,
         "checkpoint": checkpoint,
+        "resume_checkpoint": latest,
         "classes": [PITCH_CLASSES[i] for i in classes],
     }
 
@@ -291,6 +350,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     data.add_argument("--clean", type=Path, default=CLEAN_PATH)
     data.add_argument("--pitcher", type=int, default=SCHERZER, help="MLBAM id; 0 = every pitcher")
     data.add_argument("--window", type=int, default=ModelConfig.window)
+    data.add_argument(
+        "--history-context", action="store_true",
+        help="include each historical pitch's pre-pitch context in its token",
+    )
+    data.add_argument(
+        "--pitch-mix", action="store_true",
+        help="add smoothed pitcher pitch-type percentages to the current context (requires --pitcher 0)",
+    )
 
     net = parser.add_argument_group("model")
     net.add_argument("--d-model", type=int, default=ModelConfig.d_model)
@@ -309,8 +376,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
     parser.add_argument("--scoreboard", type=Path, default=SCOREBOARD)
     parser.add_argument("--checkpoint-dir", type=Path, default=CHECKPOINT_DIR)
+    parser.add_argument("--resume", action="store_true", help="continue from the last completed epoch in --checkpoint-dir")
     parser.add_argument("--no-log", action="store_true", help="skip the scoreboard row")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.pitch_mix and args.pitcher != 0:
+        parser.error("--pitch-mix requires --pitcher 0")
+    return args
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -328,10 +399,13 @@ def main(argv: list[str] | None = None) -> None:
     if args.device == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA is unavailable. Check the NVIDIA driver and PyTorch CUDA build.")
 
-    splits = load_splits(args.clean, args.pitcher or None, args.window)
+    splits = load_splits(
+        args.clean, args.pitcher or None, args.window, history_context=args.history_context,
+        pitch_mix=args.pitch_mix,
+    )
     print(f"\n{splits.summary()}\n")
 
-    result = run(splits, model_config, train_config, checkpoint_dir=args.checkpoint_dir)
+    result = run(splits, model_config, train_config, checkpoint_dir=args.checkpoint_dir, resume=args.resume)
 
     if not args.no_log:
         row = log_run(
@@ -343,6 +417,9 @@ def main(argv: list[str] | None = None) -> None:
             split="val",
             pitcher=args.pitcher,
             classes=result["classes"],
+            window=splits.window,
+            history_context=splits.history_context,
+            pitch_mix=bool(splits.n_pitch_mix),
             baseline_log_loss=result["baseline"]["log_loss"],
             test_log_loss=result["test"]["log_loss"],
             **{f"cfg_{k}": v for k, v in asdict(train_config).items()},

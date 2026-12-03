@@ -12,8 +12,8 @@ xgboost>=2.0        # src/models/tabular/xgb.py (QuantileDMatrix + DataIter stre
 # Charts
 plotly>=5.24        # src/visualization (interactive charts + HTML viewer)
 
-# The transformer (src/models/transformer). CPU build; install with
-#   pip install --index-url https://download.pytorch.org/whl/cpu torch
+# The transformer (src/models/transformer).
+# For a CUDA build, see docs/TRANSFORMER_GPU_TRAINING.md.
 torch>=2.2
 
 # Tests
