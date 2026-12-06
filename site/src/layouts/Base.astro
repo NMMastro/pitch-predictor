@@ -1,0 +1,73 @@
+---
+import "../styles/global.css";
+
+// The reading order. Play sits outside it, as the nav's button.
+const PAGES = [
+  { slug: "", title: "Overview" },
+  { slug: "approach", title: "Approach" },
+  { slug: "models", title: "Models" },
+  { slug: "results", title: "Results" },
+  { slug: "insights", title: "Insights" },
+];
+
+interface Props {
+  page: string;      // a slug from PAGES, or "play"
+  headline: string;  // the page's takeaway, in white
+  sub?: string;      // its second clause, in grey
+}
+const { page, headline, sub } = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const href = (slug: string) => base + (slug ? `${slug}/` : "");
+
+const index = PAGES.findIndex((p) => p.slug === page);
+const title = index >= 0 ? PAGES[index].title : "Play";
+const prev = PAGES[index - 1];
+const next = PAGES[index + 1];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{index === 0 ? "Pitch Predictor" : `${title} · Pitch Predictor`}</title>
+    <meta name="description" content={`${headline} ${sub ?? ""}`.trim()} />
+    <link rel="preconnect" href="https://rsms.me/" />
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
+  </head>
+  <body>
+    <header class="nav">
+      <div class="nav-inner">
+        <a class="brand" href={href("")}>Pitch Predictor</a>
+        <nav class="nav-links" aria-label="Pages">
+          {PAGES.map((p) => (
+            <a href={href(p.slug)} aria-current={p.slug === page ? "page" : undefined}>{p.title}</a>
+          ))}
+        </nav>
+        <a class="play" href={href("play")} aria-current={page === "play" ? "page" : undefined}>Play</a>
+      </div>
+    </header>
+
+    <main>
+      <p class="eyebrow">{index >= 0 ? `0${index + 1} / ${title}` : title}</p>
+      <h1>{headline} {sub && <span>{sub}</span>}</h1>
+      <slot />
+    </main>
+
+    {index >= 0 && (
+      <nav class="pager" aria-label="Previous and next page">
+        {prev && <a href={href(prev.slug)}><small>Previous</small>{prev.title}</a>}
+        {next && <a class="next" href={href(next.slug)}><small>Next</small>{next.title}</a>}
+      </nav>
+    )}
+
+    <footer>
+      <div class="footer-inner">
+        <span>Built for the <a href="https://www.uwdatascience.ca/">UWaterloo Data Science Club</a></span>
+        <span>Pitch data from <a href="https://baseballsavant.mlb.com/">Baseball Savant</a></span>
+        <a href="https://github.com/NMMastro/pitch-predictor">GitHub</a>
+      </div>
+    </footer>
+  </body>
+</html>

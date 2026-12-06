@@ -35,3 +35,8 @@ venv/
 # Local experiments
 list_features.py
 /notebooks/
+
+# Website build output
+/site/node_modules/
+/site/dist/
+/site/.astro/
