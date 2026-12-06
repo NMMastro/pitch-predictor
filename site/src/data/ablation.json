@@ -1,0 +1,54 @@
+{
+  "season": 2024,
+  "xgb_log_loss": 1.1349,
+  "runs": [
+    {
+      "step": "64-pitch window",
+      "seed": 1,
+      "log_loss": 1.1908,
+      "run": "all-pitchers-baseline-w64-seed1"
+    },
+    {
+      "step": "+ history context",
+      "seed": 1,
+      "log_loss": 1.1658,
+      "run": "all-pitchers-context-w64-seed1"
+    },
+    {
+      "step": "+ history context",
+      "seed": 2,
+      "log_loss": 1.1689,
+      "run": "all-pitchers-context-w64-seed2"
+    },
+    {
+      "step": "128-pitch window",
+      "seed": 1,
+      "log_loss": 1.1599,
+      "run": "all-pitchers-context-w128-seed1"
+    },
+    {
+      "step": "128-pitch window",
+      "seed": 2,
+      "log_loss": 1.1565,
+      "run": "all-pitchers-context-w128-seed2"
+    },
+    {
+      "step": "256-pitch window",
+      "seed": 2,
+      "log_loss": 1.1456,
+      "run": "all-pitchers-context-w256-seed2"
+    },
+    {
+      "step": "3 epochs",
+      "seed": 2,
+      "log_loss": 1.1401,
+      "run": "all-pitchers-context-w256-seed2-3ep, epoch 3"
+    },
+    {
+      "step": "4 epochs",
+      "seed": 2,
+      "log_loss": 1.1375,
+      "run": "all-pitchers-context-w256-seed2-3ep, epoch 4"
+    }
+  ]
+}

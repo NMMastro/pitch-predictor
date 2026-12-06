@@ -1,0 +1,53 @@
+---
+// Perplexity (exp of log loss) on the 2024 season, as filled squares out of the ten pitch types.
+import data from "../data/scoreboard.json";
+
+const N_TYPES = 10;
+const byId = Object.fromEntries(data.models.map((m) => [m.id, m]));
+const bestBaseline = data.models
+  .filter((m) => m.kind === "baseline")
+  .reduce((a, b) => (a.log_loss < b.log_loss ? a : b));
+
+const rows = [
+  { name: "Random guess", kind: "baseline", perplexity: N_TYPES, log_loss: Math.log(N_TYPES) },
+  byId.baseline_league,
+  bestBaseline,
+  byId.logreg,
+  byId.xgb,
+  byId.transformer,
+];
+
+// How much of each of the ten squares is filled, 0 to 100.
+const fills = (p: number) => Array.from({ length: N_TYPES }, (_, i) => Math.round(Math.min(Math.max(p - i, 0), 1) * 100));
+---
+
+<figure class="perplexity">
+  <div class="rows">
+    <span class="head"></span><span class="head">perplexity (out of {N_TYPES} pitch types)</span><span class="head"></span>
+    {rows.map((r) => (
+      <div class="row" title={`${r.name}: perplexity ${r.perplexity.toFixed(2)}, log loss ${r.log_loss.toFixed(4)}`}>
+        <span class:list={["name", { dim: r.kind === "baseline" }]}>{r.name}</span>
+        <span class="cells">
+          {fills(r.perplexity).map((f) => (
+            <i style={`background: linear-gradient(90deg, var(--${r.kind}) ${f}%, var(--empty) ${f}%)`}></i>
+          ))}
+        </span>
+        <span class="value">{r.perplexity.toFixed(2)}</span>
+      </div>
+    ))}
+  </div>
+  <figcaption>{data.season} season, {data.pitches.toLocaleString("en-US")} pitches. Perplexity = exp(log loss).</figcaption>
+</figure>
+
+<style>
+  .perplexity { --empty: rgba(255, 255, 255, 0.06); }
+  .rows { display: grid; grid-template-columns: max-content minmax(0, 300px) auto; gap: 10px 16px; align-items: center; }
+  .row { display: contents; }
+  .head { font-size: 12px; color: var(--muted); }
+  .name { font-size: 13px; color: var(--text); }
+  .name.dim { color: var(--muted); }
+  .cells { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; }
+  .cells i { aspect-ratio: 1; border-radius: 3px; }
+  .value { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) { .rows { grid-template-columns: 110px 1fr auto; } }
+</style>

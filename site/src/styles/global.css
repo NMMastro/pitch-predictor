@@ -121,3 +121,15 @@ footer {
 }
 footer a { color: var(--muted); text-decoration: none; }
 footer a:hover { color: var(--text); }
+
+/* Charts: a figure holds controls, the Plot chart, a table view and a caption. */
+figure { margin: 0; }
+figure svg [aria-label$="-grid"] { stroke-opacity: 0.08; }
+figure details { margin-top: 12px; font-size: 13px; color: var(--muted); }
+figure summary { cursor: pointer; width: fit-content; }
+figure summary:hover { color: var(--text); }
+figure table { margin-top: 12px; border-collapse: collapse; width: 100%; max-width: 560px; font-variant-numeric: tabular-nums; }
+figure th, figure td { text-align: right; padding: 6px 0 6px 16px; border-bottom: 1px solid var(--line); }
+figure th:first-child, figure td:first-child { text-align: left; padding-left: 0; }
+figure th { font-weight: 510; color: var(--text-2); }
+figcaption { margin-top: 12px; font: 12px var(--mono); color: var(--faint); }

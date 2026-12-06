@@ -1,5 +1,5 @@
 ---
-// Accuracy of every baseline and model on the 2024 season, with a top-1 / top-2 accuracy switch.
+// Accuracy of every baseline and model on the 2024 season, with a top-1 / top-2 / top-3 accuracy switch.
 import data from "../data/scoreboard.json";
 
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
@@ -10,6 +10,7 @@ const best = [...data.models].reverse();
   <div class="controls" role="radiogroup" aria-label="Metric">
     <label><input type="radio" name="scoreboard-metric" value="top1" checked /> Top-1 accuracy</label>
     <label><input type="radio" name="scoreboard-metric" value="top2" /> Top-2 accuracy</label>
+    <label><input type="radio" name="scoreboard-metric" value="top3" /> Top-3 accuracy</label>
   </div>
   <div class="legend">
     <span><i style="background: var(--transformer)"></i>Transformer</span>
@@ -21,10 +22,10 @@ const best = [...data.models].reverse();
   <details>
     <summary>Show table</summary>
     <table>
-      <thead><tr><th>Model</th><th>Top-1 accuracy</th><th>Top-2 accuracy</th><th>Log loss</th></tr></thead>
+      <thead><tr><th>Model</th><th>Top-1 accuracy</th><th>Top-2 accuracy</th><th>Top-3 accuracy</th><th>Log loss</th></tr></thead>
       <tbody>
         {best.map((m) => (
-          <tr><td>{m.name}</td><td>{pct(m.top1)}</td><td>{pct(m.top2)}</td><td>{m.log_loss.toFixed(4)}</td></tr>
+          <tr><td>{m.name}</td><td>{pct(m.top1)}</td><td>{pct(m.top2)}</td><td>{pct(m.top3)}</td><td>{m.log_loss.toFixed(4)}</td></tr>
         ))}
       </tbody>
     </table>
@@ -46,7 +47,7 @@ const best = [...data.models].reverse();
   const ROW = 48;
 
   function draw() {
-    const metric = figure.querySelector<HTMLInputElement>("input:checked")!.value as "top1" | "top2";
+    const metric = figure.querySelector<HTMLInputElement>("input:checked")!.value as "top1" | "top2" | "top3";
     const rows = [...data.models].sort((a, b) => b[metric] - a[metric]);
     chart.replaceChildren(
       Plot.plot({
@@ -69,6 +70,7 @@ const best = [...data.models].reverse();
             channels: {
               "Top-1 accuracy": (d) => pct(d.top1),
               "Top-2 accuracy": (d) => pct(d.top2),
+              "Top-3 accuracy": (d) => pct(d.top3),
               "Log loss": (d) => d.log_loss.toFixed(4),
             },
             tip: { format: { x: false, y: false, fill: false }, fill: "#16171a", stroke: "rgba(255,255,255,0.12)" },
@@ -92,19 +94,9 @@ const best = [...data.models].reverse();
 </script>
 
 <style>
-  .scoreboard { margin: 0; }
-  .controls { display: flex; gap: 20px; font-size: 14px; color: var(--text-2); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--text-2); }
   .controls input { accent-color: var(--text); margin: 0 6px 0 0; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 16px 0 8px; font-size: 12px; color: var(--muted); }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
   .chart { min-height: 424px; }
-  .chart :global(svg [aria-label="x-grid"]) { stroke-opacity: 0.08; }
-  details { margin-top: 12px; font-size: 13px; color: var(--muted); }
-  summary { cursor: pointer; width: fit-content; }
-  summary:hover { color: var(--text); }
-  table { margin-top: 12px; border-collapse: collapse; width: 100%; max-width: 560px; font-variant-numeric: tabular-nums; }
-  th, td { text-align: right; padding: 6px 0 6px 16px; border-bottom: 1px solid var(--line); }
-  th:first-child, td:first-child { text-align: left; padding-left: 0; }
-  th { font-weight: 510; color: var(--text-2); }
-  figcaption { margin-top: 12px; font: 12px var(--mono); color: var(--faint); }
 </style>

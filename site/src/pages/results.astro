@@ -1,6 +1,10 @@
 ---
 import Base from "../layouts/Base.astro";
 import Scoreboard from "../components/Scoreboard.astro";
+import Ablation from "../components/Ablation.astro";
+import Perplexity from "../components/Perplexity.astro";
+import PerType from "../components/PerType.astro";
+import Calibration from "../components/Calibration.astro";
 ---
 
 <Base
@@ -12,6 +16,30 @@ import Scoreboard from "../components/Scoreboard.astro";
     <h2>Every trained model beats every baseline.</h2>
     <p class="lede">The best baseline predicts from the pitcher's last 200 pitches and is right 42.7% of the time. The transformer is right 49.5% of the time.</p>
     <Scoreboard />
+  </section>
+
+  <section class="block">
+    <h2>Out of ten pitch types, both models are down to about three.</h2>
+    <p class="lede">Perplexity turns log loss into a count: how many equally likely pitch types a model is as unsure as. A random guess leaves all 10. The league-wide mix leaves 6.3, the best baseline 3.6, and XGBoost and the transformer 3.1.</p>
+    <Perplexity />
+  </section>
+
+  <section class="block">
+    <h2>Each change moved the transformer closer to XGBoost.</h2>
+    <p class="lede">The first version looked at the pitcher's last 64 pitches and scored 1.1908 log loss. Adding each past pitch's game situation, a 256-pitch window and three more epochs brought it to 1.1375, within 0.003 of XGBoost.</p>
+    <Ablation />
+  </section>
+
+  <section class="block">
+    <h2>The transformer is better on most pitch types, but not changeups.</h2>
+    <p class="lede">It has the higher F1 on 7 of the 10 pitch types. Changeups are the big exception: 0.278 against XGBoost's 0.381.</p>
+    <PerType />
+  </section>
+
+  <section class="block">
+    <h2>When either model is confident, it's usually right.</h2>
+    <p class="lede">Both models are right on about half of all pitches. When they're at least 80% confident, XGBoost is right 88% of the time and the transformer 80%, and the transformer makes that call almost twice as often: on 6.3% of pitches against 3.6%.</p>
+    <Calibration />
   </section>
 </Base>
 

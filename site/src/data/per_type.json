@@ -1,0 +1,156 @@
+{
+  "season": 2024,
+  "pitches": 717247,
+  "types": [
+    {
+      "id": "FF",
+      "name": "Four-seam",
+      "share": 0.3187,
+      "xgb": {
+        "precision": 0.5151,
+        "recall": 0.6565,
+        "f1": 0.5773
+      },
+      "transformer": {
+        "precision": 0.5166,
+        "recall": 0.6674,
+        "f1": 0.5824
+      }
+    },
+    {
+      "id": "SL",
+      "name": "Slider",
+      "share": 0.2211,
+      "xgb": {
+        "precision": 0.4969,
+        "recall": 0.4377,
+        "f1": 0.4654
+      },
+      "transformer": {
+        "precision": 0.5016,
+        "recall": 0.4472,
+        "f1": 0.4728
+      }
+    },
+    {
+      "id": "SI",
+      "name": "Sinker",
+      "share": 0.1584,
+      "xgb": {
+        "precision": 0.5033,
+        "recall": 0.5526,
+        "f1": 0.5268
+      },
+      "transformer": {
+        "precision": 0.4998,
+        "recall": 0.5842,
+        "f1": 0.5387
+      }
+    },
+    {
+      "id": "CH",
+      "name": "Changeup",
+      "share": 0.1024,
+      "xgb": {
+        "precision": 0.4199,
+        "recall": 0.3489,
+        "f1": 0.3811
+      },
+      "transformer": {
+        "precision": 0.4793,
+        "recall": 0.1952,
+        "f1": 0.2775
+      }
+    },
+    {
+      "id": "FC",
+      "name": "Cutter",
+      "share": 0.0817,
+      "xgb": {
+        "precision": 0.4451,
+        "recall": 0.3655,
+        "f1": 0.4014
+      },
+      "transformer": {
+        "precision": 0.4218,
+        "recall": 0.4492,
+        "f1": 0.435
+      }
+    },
+    {
+      "id": "CU",
+      "name": "Curveball",
+      "share": 0.0612,
+      "xgb": {
+        "precision": 0.4376,
+        "recall": 0.2297,
+        "f1": 0.3012
+      },
+      "transformer": {
+        "precision": 0.4144,
+        "recall": 0.2797,
+        "f1": 0.334
+      }
+    },
+    {
+      "id": "FS",
+      "name": "Splitter",
+      "share": 0.031,
+      "xgb": {
+        "precision": 0.4549,
+        "recall": 0.3873,
+        "f1": 0.4184
+      },
+      "transformer": {
+        "precision": 0.5001,
+        "recall": 0.3219,
+        "f1": 0.3917
+      }
+    },
+    {
+      "id": "KC",
+      "name": "Knuckle curve",
+      "share": 0.0182,
+      "xgb": {
+        "precision": 0.4417,
+        "recall": 0.2436,
+        "f1": 0.314
+      },
+      "transformer": {
+        "precision": 0.4514,
+        "recall": 0.2746,
+        "f1": 0.3415
+      }
+    },
+    {
+      "id": "SV",
+      "name": "Slurve",
+      "share": 0.0052,
+      "xgb": {
+        "precision": 0.3411,
+        "recall": 0.1686,
+        "f1": 0.2257
+      },
+      "transformer": {
+        "precision": 0.4296,
+        "recall": 0.1478,
+        "f1": 0.2199
+      }
+    },
+    {
+      "id": "OTHER",
+      "name": "Other",
+      "share": 0.0021,
+      "xgb": {
+        "precision": 0.5604,
+        "recall": 0.4909,
+        "f1": 0.5234
+      },
+      "transformer": {
+        "precision": 0.4954,
+        "recall": 0.7647,
+        "f1": 0.6013
+      }
+    }
+  ]
+}

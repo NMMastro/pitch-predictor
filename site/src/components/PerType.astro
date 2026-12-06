@@ -1,0 +1,93 @@
+---
+// Per-pitch-type F1 of XGBoost and the transformer on the 2024 season, most-thrown type first.
+import data from "../data/per_type.json";
+
+const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+const f = (v: number) => v.toFixed(3);
+---
+
+<figure class="per-type">
+  <div class="legend">
+    <span><i style="background: var(--transformer)"></i>Transformer</span>
+    <span><i style="background: var(--xgb)"></i>XGBoost</span>
+  </div>
+  <div class="chart"></div>
+  <details>
+    <summary>Show table</summary>
+    <table>
+      <thead>
+        <tr><th>Pitch type</th><th>Share of pitches</th><th>F1 (XGBoost)</th><th>F1 (Transformer)</th><th>Precision (Transformer)</th><th>Recall (Transformer)</th></tr>
+      </thead>
+      <tbody>
+        {data.types.map((t) => (
+          <tr><td>{t.name}</td><td>{pct(t.share)}</td><td>{f(t.xgb.f1)}</td><td>{f(t.transformer.f1)}</td><td>{f(t.transformer.precision)}</td><td>{f(t.transformer.recall)}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+  <figcaption>{data.season} season, {data.pitches.toLocaleString("en-US")} pitches. F1 of each model's top-1 prediction, per pitch type.</figcaption>
+</figure>
+
+<script>
+  import * as Plot from "@observablehq/plot";
+  import data from "../data/per_type.json";
+
+  const figure = document.querySelector(".per-type")!;
+  const chart = figure.querySelector<HTMLElement>(".chart")!;
+  const css = getComputedStyle(document.documentElement);
+  const v = (name: string) => css.getPropertyValue(name).trim();
+  const MODELS = [["xgb", "XGBoost"], ["transformer", "Transformer"]] as const;
+
+  // One dot per model and pitch type.
+  const dots = data.types.flatMap((t) =>
+    MODELS.map(([id, model]) => ({ name: t.name, id, model, ...t[id] })),
+  );
+  const types = data.types.map((t) => t.name);
+
+  function draw() {
+    chart.replaceChildren(
+      Plot.plot({
+        width: chart.clientWidth,
+        height: types.length * 36 + 60,
+        marginLeft: 104,
+        marginRight: 96,
+        marginTop: 24,
+        style: { background: "transparent", color: v("--muted"), fontSize: "12px" },
+        x: { domain: [0.15, 0.65], grid: true, label: "F1 →", labelAnchor: "right", ticks: [0.2, 0.3, 0.4, 0.5, 0.6], tickFormat: ".1f" },
+        y: { domain: types, label: null, tickSize: 0, tickPadding: 12 },
+        marks: [
+          // The gap between the two models on each pitch type.
+          Plot.link(data.types, {
+            x1: (t) => t.xgb.f1, x2: (t) => t.transformer.f1, y1: "name", y2: "name",
+            stroke: "rgba(255,255,255,0.18)", strokeWidth: 2,
+          }),
+          Plot.dot(dots, {
+            x: "f1", y: "name", r: 5, fill: (d) => v(`--${d.id}`), stroke: v("--bg"), strokeWidth: 2,
+            channels: {
+              "Pitch type": "name",
+              Model: "model",
+              F1: (d) => d.f1.toFixed(3),
+              Precision: (d) => d.precision.toFixed(3),
+              Recall: (d) => d.recall.toFixed(3),
+            },
+            tip: { format: { x: false, y: false, fill: false }, fill: "#16171a", stroke: "rgba(255,255,255,0.12)" },
+          }),
+          Plot.text(data.types, {
+            y: "name", text: (t) => `${(t.share * 100).toFixed(1)}%`, frameAnchor: "right",
+            textAnchor: "start", dx: 16, fill: v("--text-2"),
+          }),
+          Plot.text(["% of pitches"], { frameAnchor: "top-right", textAnchor: "start", dx: 16, dy: -16, fill: v("--muted") }),
+        ],
+      }),
+    );
+    chart.querySelectorAll<SVGTextElement>('[aria-label="y-axis tick label"] text').forEach((t) => (t.style.fill = v("--text-2")));
+  }
+
+  new ResizeObserver(draw).observe(chart);
+</script>
+
+<style>
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .chart { min-height: 420px; }
+</style>

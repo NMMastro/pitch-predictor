@@ -8,6 +8,7 @@
       "kind": "baseline",
       "top1": 0.3187,
       "top2": 0.5398,
+      "top3": 0.6982,
       "log_loss": 1.8354,
       "perplexity": 6.27
     },
@@ -17,6 +18,7 @@
       "kind": "baseline",
       "top1": 0.4089,
       "top2": 0.6791,
+      "top3": 0.8356,
       "log_loss": 1.3926,
       "perplexity": 4.03
     },
@@ -26,6 +28,7 @@
       "kind": "baseline",
       "top1": 0.4213,
       "top2": 0.7048,
+      "top3": 0.8587,
       "log_loss": 1.3398,
       "perplexity": 3.82
     },
@@ -35,6 +38,7 @@
       "kind": "baseline",
       "top1": 0.4251,
       "top2": 0.6927,
+      "top3": 0.8471,
       "log_loss": 1.3598,
       "perplexity": 3.9
     },
@@ -44,6 +48,7 @@
       "kind": "baseline",
       "top1": 0.4272,
       "top2": 0.7086,
+      "top3": 0.8725,
       "log_loss": 1.2799,
       "perplexity": 3.6
     },
@@ -53,6 +58,7 @@
       "kind": "logreg",
       "top1": 0.4705,
       "top2": 0.7656,
+      "top3": 0.9132,
       "log_loss": 1.1728,
       "perplexity": 3.23
     },
@@ -62,6 +68,7 @@
       "kind": "xgb",
       "top1": 0.4915,
       "top2": 0.7772,
+      "top3": 0.9193,
       "log_loss": 1.1349,
       "perplexity": 3.11
     },
@@ -71,6 +78,7 @@
       "kind": "transformer",
       "top1": 0.4952,
       "top2": 0.7831,
+      "top3": 0.9228,
       "log_loss": 1.1375,
       "perplexity": 3.12
     }

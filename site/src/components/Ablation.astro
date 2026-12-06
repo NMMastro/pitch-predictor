@@ -1,0 +1,74 @@
+---
+// The transformer's 2024 validation log loss as each change was added, against XGBoost's.
+import data from "../data/ablation.json";
+---
+
+<figure class="ablation">
+  <div class="chart"></div>
+  <details>
+    <summary>Show table</summary>
+    <table>
+      <thead><tr><th>Step</th><th>Seed</th><th>Log loss</th><th>Run</th></tr></thead>
+      <tbody>
+        {data.runs.map((r) => (
+          <tr><td>{r.step}</td><td>{r.seed}</td><td>{r.log_loss.toFixed(4)}</td><td>{r.run}</td></tr>
+        ))}
+        <tr><td>XGBoost</td><td></td><td>{data.xgb_log_loss.toFixed(4)}</td><td></td></tr>
+      </tbody>
+    </table>
+  </details>
+  <figcaption>{data.season} season, validation log loss (lower is better). Each step adds one change to the step above it.</figcaption>
+</figure>
+
+<script>
+  import * as Plot from "@observablehq/plot";
+  import data from "../data/ablation.json";
+
+  const figure = document.querySelector(".ablation")!;
+  const chart = figure.querySelector<HTMLElement>(".chart")!;
+  const css = getComputedStyle(document.documentElement);
+  const v = (name: string) => css.getPropertyValue(name).trim();
+
+  // One row per step: its log loss, or the range across seeds.
+  const steps = [...new Set(data.runs.map((r) => r.step))].map((step) => {
+    const losses = data.runs.filter((r) => r.step === step).map((r) => r.log_loss);
+    const [lo, hi] = [Math.min(...losses), Math.max(...losses)];
+    return { step, label: lo === hi ? lo.toFixed(4) : `${lo.toFixed(4)}–${hi.toFixed(4)}` };
+  });
+
+  function draw() {
+    chart.replaceChildren(
+      Plot.plot({
+        width: chart.clientWidth,
+        height: steps.length * 40 + 64,
+        marginLeft: 132,
+        marginRight: 100,
+        marginTop: 28,
+        style: { background: "transparent", color: v("--muted"), fontSize: "12px" },
+        // Reversed so that better (lower) is to the right, as on the accuracy chart.
+        x: { domain: [1.2, 1.13], grid: true, label: "← log loss", labelAnchor: "left", ticks: [1.2, 1.18, 1.16, 1.14], tickFormat: ".2f" },
+        y: { domain: steps.map((s) => s.step), label: null, tickSize: 0, tickPadding: 12 },
+        marks: [
+          Plot.ruleX([data.xgb_log_loss], { stroke: v("--xgb"), strokeWidth: 2, strokeDasharray: "4 3" }),
+          Plot.text([data.xgb_log_loss], {
+            x: (d) => d, frameAnchor: "top", dy: -14, textAnchor: "end", dx: 4,
+            text: (d) => `XGBoost ${d.toFixed(4)}`, fill: v("--text-2"),
+          }),
+          Plot.dot(data.runs, {
+            x: "log_loss", y: "step", r: 5, fill: v("--transformer"), stroke: v("--bg"), strokeWidth: 2,
+            channels: { Run: "run", Seed: "seed", "Log loss": (d) => d.log_loss.toFixed(4) },
+            tip: { format: { x: false, y: false }, fill: "#16171a", stroke: "rgba(255,255,255,0.12)" },
+          }),
+          Plot.text(steps, { y: "step", text: "label", frameAnchor: "right", textAnchor: "start", dx: 16, fill: v("--text-2") }),
+        ],
+      }),
+    );
+    chart.querySelectorAll<SVGTextElement>('[aria-label="y-axis tick label"] text').forEach((t) => (t.style.fill = v("--text-2")));
+  }
+
+  new ResizeObserver(draw).observe(chart);
+</script>
+
+<style>
+  .chart { min-height: 304px; }
+</style>
