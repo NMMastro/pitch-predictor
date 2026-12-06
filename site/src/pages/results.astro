@@ -1,9 +1,21 @@
 ---
 import Base from "../layouts/Base.astro";
+import Scoreboard from "../components/Scoreboard.astro";
 ---
 
 <Base
   page="results"
   headline="The transformer matches XGBoost."
-  sub="Both beat the best baseline by about seven points."
-/>
+  sub="Both beat the best baseline by more than six points."
+>
+  <section class="block">
+    <h2>Every trained model beats every baseline.</h2>
+    <p class="lede">The best baseline predicts from the pitcher's last 200 pitches and is right 42.7% of the time. The transformer is right 49.5% of the time.</p>
+    <Scoreboard />
+  </section>
+</Base>
+
+<style>
+  .block { margin-top: 72px; padding-top: 32px; border-top: 1px solid var(--line); }
+  .lede { margin: 0 0 24px; max-width: 640px; color: var(--muted); }
+</style>

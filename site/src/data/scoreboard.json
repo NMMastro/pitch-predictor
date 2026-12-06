@@ -1,0 +1,78 @@
+{
+  "season": 2024,
+  "pitches": 717247,
+  "models": [
+    {
+      "id": "baseline_league",
+      "name": "League-wide mix",
+      "kind": "baseline",
+      "top1": 0.3187,
+      "top2": 0.5398,
+      "log_loss": 1.8354,
+      "perplexity": 6.27
+    },
+    {
+      "id": "baseline_pitcher_career",
+      "name": "Pitcher's career mix",
+      "kind": "baseline",
+      "top1": 0.4089,
+      "top2": 0.6791,
+      "log_loss": 1.3926,
+      "perplexity": 4.03
+    },
+    {
+      "id": "baseline_pitcher_vs_hand",
+      "name": "Pitcher's mix vs this hand",
+      "kind": "baseline",
+      "top1": 0.4213,
+      "top2": 0.7048,
+      "log_loss": 1.3398,
+      "perplexity": 3.82
+    },
+    {
+      "id": "baseline_pitcher_count",
+      "name": "Pitcher's mix in this count",
+      "kind": "baseline",
+      "top1": 0.4251,
+      "top2": 0.6927,
+      "log_loss": 1.3598,
+      "perplexity": 3.9
+    },
+    {
+      "id": "baseline_pitcher_last200",
+      "name": "Pitcher's last 200 pitches",
+      "kind": "baseline",
+      "top1": 0.4272,
+      "top2": 0.7086,
+      "log_loss": 1.2799,
+      "perplexity": 3.6
+    },
+    {
+      "id": "logreg",
+      "name": "Logistic regression",
+      "kind": "logreg",
+      "top1": 0.4705,
+      "top2": 0.7656,
+      "log_loss": 1.1728,
+      "perplexity": 3.23
+    },
+    {
+      "id": "xgb",
+      "name": "XGBoost",
+      "kind": "xgb",
+      "top1": 0.4915,
+      "top2": 0.7772,
+      "log_loss": 1.1349,
+      "perplexity": 3.11
+    },
+    {
+      "id": "transformer",
+      "name": "Transformer",
+      "kind": "transformer",
+      "top1": 0.4952,
+      "top2": 0.7831,
+      "log_loss": 1.1375,
+      "perplexity": 3.12
+    }
+  ]
+}
