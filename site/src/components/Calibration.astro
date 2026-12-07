@@ -39,8 +39,7 @@ const floor = (t: number) => (t === 0 ? "Every prediction" : `≥${t * 100}% con
     <p>Expected calibration error (ECE): {data.models.map((m) => `${m.name} ${m.ece.toFixed(3)}`).join(", ")}.</p>
   </details>
   <figcaption>
-    {data.season} season. Confidence = the model's top-1 probability. Calibration bins are
-    {" "}{data.bin_width * 100} points wide; bins under {data.min_pitches} pitches are dropped.
+    {data.season} season. Confidence = the model's top-1 probability.
   </figcaption>
 </figure>
 
