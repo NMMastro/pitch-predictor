@@ -26,12 +26,20 @@ import pandas as pd  # noqa: E402
 from evaluation import load_scoreboard  # noqa: E402
 from features.schema import PITCH_CLASSES  # noqa: E402
 from models.tabular.train import RESULTS  # noqa: E402
-from visualization.charts import RUN_NAMES  # noqa: E402
 from visualization.data import PITCH_NAMES, Inputs, rank, read_predictions  # noqa: E402
 
 OUT_DIR = Path(__file__).resolve().parents[2] / "site" / "src" / "data"
 
-NAMES = {**RUN_NAMES, "transformer": "Transformer"}
+NAMES = {
+    "baseline_league": "League-wide mix",
+    "baseline_pitcher_career": "Pitcher's career mix",
+    "baseline_pitcher_count": "Pitcher's mix in this count",
+    "baseline_pitcher_vs_hand": "Pitcher's mix vs this hand",
+    "baseline_pitcher_last200": "Pitcher's last 200 pitches",
+    "logreg": "Logistic regression",
+    "xgb": "XGBoost",
+    "transformer": "Transformer",
+}
 
 
 def kind(model: str) -> str:

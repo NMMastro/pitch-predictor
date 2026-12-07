@@ -1,6 +1,6 @@
-"""What the charts read, each loaded the first time a chart asks for it.
+"""What the site export reads from the tabular runs, each loaded the first time it is asked for.
 
-Only val pitches: charts are for exploring, and exploring test would spend it.
+Only val pitches, so exploring never spends the test set.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ import pandas as pd
 import xgboost
 
 from evaluation import load_scoreboard
-from features.schema import FAMILIES, PITCH_CLASSES, ZONE_CLASSES
+from features.schema import PITCH_CLASSES, ZONE_CLASSES
 from models.tabular import baselines, xgb
 from models.tabular.predict import PREFIXES, best_model_path
 from models.tabular.train import RESULTS, labels, read_pitches
@@ -24,9 +24,6 @@ PITCH_NAMES = {
     "FF": "Four-seam", "SI": "Sinker", "SL": "Slider", "CH": "Changeup", "FC": "Cutter",
     "CU": "Curveball", "FS": "Splitter", "KC": "Knuckle curve", "SV": "Slurve", "OTHER": "Other",
 }
-
-FAMILY_NAMES = {"fastball": "Fastball", "breaking": "Breaking ball", "offspeed": "Off-speed"}
-FAMILY_OF = {c: f for f, cs in FAMILIES.items() for c in cs}   # OTHER has no family
 
 # target -> its actual-label column and classes, and how charts name it
 TARGETS = {
@@ -59,25 +56,10 @@ class Inputs:
         return self.predictions[[f"{PREFIXES[target]}{c}" for c in classes]].to_numpy()
 
     @cache
-    def predicted(self, target: str) -> np.ndarray:
-        """The most likely class of each pitch."""
-        _, classes, _ = TARGETS[target]
-        return np.asarray(classes, dtype=object)[self.proba(target).argmax(axis=1)]
-
-    @cache
     def actual(self, target: str) -> np.ndarray:
         label, _, _ = TARGETS[target]
         values = self.predictions[label]
         return values.astype(str if target == "pitch_type" else int).to_numpy(dtype=object)
-
-    @cache
-    def correct(self, target: str) -> np.ndarray:
-        return self.predicted(target) == self.actual(target)
-
-    @cache
-    def rank(self, target: str) -> np.ndarray:
-        """Where the actual class sits in XGBoost's order of likelihood: 1 = its top pick."""
-        return rank(self.proba(target), self.actual(target), TARGETS[target][1])
 
     @cache
     def model_probas(self, target: str) -> dict[str, tuple[np.ndarray, np.ndarray]]:
