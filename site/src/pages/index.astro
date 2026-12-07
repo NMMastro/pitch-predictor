@@ -1,9 +1,190 @@
 ---
 import Base from "../layouts/Base.astro";
+import models from "../data/models.json";
+import scoreboard from "../data/scoreboard.json";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+const millions = (n: number) => `${(n / 1e6).toFixed(1)} million`;
+
+// Headline numbers for the transformer, read from the data.
+const tf = scoreboard.models.find((m) => m.id === "transformer")!;
+const stats = [
+  { label: "Top-1 accuracy", value: pct(tf.top1) },
+  { label: "Top-3 accuracy", value: pct(tf.top3) },
+  { label: "Perplexity", value: tf.perplexity.toFixed(1) },
+];
+
+const pages = [
+  { slug: "approach", title: "Approach", what: "What the models may and may not see before a pitch." },
+  { slug: "models", title: "Models", what: "The baselines, the hand-built features and the transformer." },
+  { slug: "results", title: "Results", what: `How every model scores on the ${scoreboard.season} season.` },
+  { slug: "insights", title: "Insights", what: "What the models learned about pitching." },
+];
+
+// What each model is known for and why it is here; the colour is its series colour in every chart.
+const trio = [
+  {
+    name: "Logistic regression", color: "--logreg",
+    known: "Being simple, fast and easy to interpret.",
+    why: "It shows how far a plain weighted sum of features can go.",
+  },
+  {
+    name: "XGBoost", color: "--xgb",
+    known: "Winning on tables of hand-built features.",
+    why: "It is the strongest standard tool for this kind of data, so it is the bar a newer model has to clear.",
+  },
+  {
+    name: "Transformer", color: "--transformer",
+    known: "Reading sequences. It is the architecture behind modern language models.",
+    why: "Pitches come in sequences too. Can it learn from raw pitches what we built by hand for the other two?",
+  },
+];
+
+// Alphabetical by last name.
+const team = [
+  { name: "Alexander Ioanidis", linkedin: "https://www.linkedin.com/in/alexander-ioanidis-735880345/" },
+  { name: "James Knowles", linkedin: "https://www.linkedin.com/in/james-knowles18/" },
+  { name: "Evan Lamb", linkedin: "https://www.linkedin.com/in/evanlamb11/" },
+  { name: "Nate Mastronardi", linkedin: "https://www.linkedin.com/in/natemastronardi/" },
+];
 ---
 
-<Base
-  page=""
-  headline="We taught a transformer to call the next MLB pitch."
-  sub="It narrows ten pitch types down to about three."
-/>
+<Base page="" headline="We taught a transformer to call the next MLB pitch.">
+  <p class="intro">
+    A data visualization project for the University of Waterloo Data Science Club. We trained logistic regression,
+    XGBoost and a transformer on {millions(models.train_pitches)} MLB pitches from {models.train_seasons}, then
+    tested each one on {scoreboard.season} to show how different model architectures do at calling the next pitch.
+  </p>
+
+  <section class="stats" aria-label={`Transformer on the ${scoreboard.season} season`}>
+    {stats.map((s) => (
+      <div>
+        <p class="label">{s.label}</p>
+        <p class="value">{s.value}</p>
+      </div>
+    ))}
+  </section>
+  <p class="note">
+    Transformer on every pitch of the {scoreboard.season} season. <a href={`${base}results/`}>See every model's results →</a>
+  </p>
+
+  <a class="challenge" href={`${base}play/`}>
+    <span>
+      <strong>Can you beat our model?</strong>
+      Call 16 pitches from Max Scherzer and Shane Bieber in Game 7 of the 2025 World Series, then see whose calls
+      were better.
+    </span>
+    <span class="go">Play</span>
+  </a>
+
+  <section class="block">
+    <h2>Why pitches</h2>
+    <p class="lede">
+      Sports make some of the richest data there is. Every MLB pitch is tracked: its speed, spin, movement and where
+      it crosses the plate, along with the count, the runners and who is on the field. Each one is a choice the
+      pitcher makes under pressure, against a batter trying to guess it. And in baseball, the smallest edge adds up:
+    </p>
+    <ul class="list">
+      <li><em>There is no time to think:</em> a 95 mph fastball reaches the plate in about four tenths of a second, so a batter has to commit before he can see much of it.</li>
+      <li><em>A tiny edge is a big one:</em> over a season, the gap between a .250 hitter and a .300 hitter is about one hit a week.</li>
+      <li><em>Pitchers have habits:</em> what they throw with two strikes, after a slider, against a lefty. A model that learns those habits shows how predictable they really are.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2>The three models</h2>
+    <div class="trio">
+      {trio.map((m) => (
+        <article style={`--c: var(${m.color})`}>
+          <h3>{m.name}</h3>
+          <p class="label">Known for</p>
+          <p>{m.known}</p>
+          <p class="label">Why we used it</p>
+          <p>{m.why}</p>
+        </article>
+      ))}
+    </div>
+    <p class="note more"><a href={`${base}models/`}>How each one works →</a></p>
+  </section>
+
+  <section class="block">
+    <h2>Explore</h2>
+    <ul class="pages">
+      {pages.map((p) => (
+        <li><a href={`${base}${p.slug}/`}><strong>{p.title}</strong><span>{p.what}</span></a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2>The team</h2>
+    <ul class="team">
+      {team.map((m) => (
+        <li><a href={m.linkedin} target="_blank" rel="noopener"><strong>{m.name}</strong><span>LinkedIn ↗</span></a></li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .intro { margin: 24px 0 0; font-size: 18px; color: var(--text-2); }
+
+  /* Three numbers split by hairlines, not boxed in cards. */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 48px; border-top: 1px solid var(--line); }
+  .stats div { padding: 20px 24px 0; }
+  .stats div:first-child { padding-left: 0; }
+  .stats div + div { border-left: 1px solid var(--line); }
+  .stats p { margin: 0; }
+  .label { font: 12px var(--mono); color: var(--faint); }
+  .value { margin-top: 6px !important; color: var(--text); font-size: 40px; font-weight: 510; letter-spacing: -0.02em; line-height: 1.1; }
+  .stats div { padding-bottom: 4px; }
+  .stats + .note { margin-top: 20px; }
+  .note a { color: var(--text-2); text-decoration: none; }
+  .note a:hover { color: var(--text); }
+
+  /* The pull toward the game: one tinted band, the site's only call to action. */
+  .challenge {
+    display: flex; align-items: center; gap: 24px; margin-top: 40px; padding: 20px 24px;
+    border: 1px solid var(--transformer); border-radius: 8px;
+    background: color-mix(in srgb, var(--transformer) 8%, transparent);
+    text-decoration: none; font-size: 15px; color: var(--muted);
+  }
+  .challenge strong { display: block; margin-bottom: 4px; color: var(--text); font-size: 20px; font-weight: 510; letter-spacing: -0.01em; }
+  .challenge .go { flex: none; margin-left: auto; padding: 8px 16px; border-radius: 6px; background: var(--text); color: var(--bg); font-size: 14px; font-weight: 510; }
+  .challenge:hover .go { background: var(--text-2); }
+
+  .pages { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
+  .pages a {
+    display: block; height: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px;
+    text-decoration: none; font-size: 14px; color: var(--muted);
+  }
+  .pages a:hover { border-color: var(--faint); }
+  .pages strong { display: block; margin-bottom: 4px; color: var(--text); font-size: 15px; font-weight: 510; }
+
+  /* One card per model, topped with its series colour. */
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px; }
+  .trio article { padding: 16px 18px 18px; border: 1px solid var(--line); border-top: 2px solid var(--c); border-radius: 8px; }
+  .trio h3 { margin: 0 0 14px; color: var(--text); font-size: 16px; font-weight: 510; }
+  .trio p { margin: 0; font-size: 14px; color: var(--text-2); }
+  .trio p.label { margin-bottom: 4px; font: 12px var(--mono); color: var(--faint); }
+  .trio p + p.label { margin-top: 14px; }
+  .more { margin: 16px 0 0; }
+
+  .team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
+  .team a { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; font-size: 13px; color: var(--muted); }
+  .team a:hover { border-color: var(--faint); }
+  .team strong { display: block; margin-bottom: 2px; color: var(--text); font-size: 15px; font-weight: 510; }
+
+  /* Phones: the numbers stack, each under its own hairline; the Play button drops below its text. */
+  @media (max-width: 560px) {
+    .stats { grid-template-columns: 1fr; border-top: 0; }
+    .stats div, .stats div:first-child { padding: 16px 0; border-top: 1px solid var(--line); }
+    .stats div + div { border-left: 0; }
+    .challenge { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .challenge .go { margin-left: 0; }
+    .pages { grid-template-columns: 1fr; }
+    .team { grid-template-columns: 1fr; }
+    .trio { grid-template-columns: 1fr; }
+  }
+</style>
