@@ -43,8 +43,10 @@ flowchart TB
         DS["dataset.py (EXISTS)<br/><i>split + eligible filter,<br/>batching</i>"]
         NET["transformer.py (EXISTS)<br/><i>embeddings + attention,<br/>10-class head</i>"]
         TR["train.py (EXISTS)<br/><i>train loop, baseline,<br/>checkpoints</i>"]
-        PR["predict.py (PLANNED)<br/><i>load model → probabilities</i>"]
+        PR["transformer/predict.py (EXISTS)<br/><i>checkpoint → val / test probabilities</i>"]
     end
+
+    COLAB["colab/ (EXISTS)<br/><i>runs transformer/train.py<br/>on a Google Colab GPU</i>"]
 
     subgraph RESULTS["📊 results/ (git-ignored)"]
         SB["scoreboard.jsonl<br/><i>per-run metrics</i>"]
@@ -54,11 +56,12 @@ flowchart TB
     end
 
     subgraph CONSUME["Consumers"]
-        VIZ["src/visualization/ (EXISTS)<br/><i>one function per chart →<br/>results/charts/index.html</i>"]
-        DEMO["demo / dashboard (PLANNED)<br/><i>uses SAME sequence_features + predict</i>"]
+        VIZ["src/visualization/site_data.py (EXISTS)<br/><i>JSON for the website in site/</i>"]
+        DEMO["demo/export_rounds.py (EXISTS)<br/><i>scores the Play page's 16 rounds<br/>→ demo/demo.csv</i>"]
+        SITE["site/ (EXISTS)<br/><i>Astro website: charts + Play page</i>"]
     end
 
-    TST["tests/ (EXISTS)<br/><i>test_metrics, test_sequence_features (no-leakage),<br/>test_dataset, models/transformer/</i>"]
+    TST["tests/ (EXISTS)<br/><i>test_metrics, test_sequence_features (no-leakage),<br/>test_dataset, test_demo_export_rounds,<br/>models/transformer/</i>"]
 
     FS --> RAW
     FST --> RAW
@@ -78,8 +81,11 @@ flowchart TB
     FEAT --> PRD
     CLEAN -. "context" .-> PRD
     PRD --> PREDS
-    PREDS --> DEMO
+    MOD -. "tabular weights" .-> DEMO
     PREDS --> VIZ
+    DEMO --> VIZ
+    VIZ -- "JSON" --> SITE
+    CK -. "model size" .-> VIZ
     SB --> VIZ
     MOD -. "feature importance" .-> VIZ
     ENC --> SEQ
@@ -95,7 +101,10 @@ flowchart TB
     CFG -.-> NET
     CFG -.-> TR
     TR --> CK
-    TR --> PR
+    CK --> PR
+    CLEAN --> PR
+    PR --> PREDS
+    COLAB -. "GPU run" .-> TR
     TR --> MET
     PR --> MET
     MET --> SB
@@ -104,7 +113,7 @@ flowchart TB
     DD -. "defines rules for" .-> MET
 
     SEQ --> DEMO
-    PR --> DEMO
+    CK -. "checkpoint" .-> DEMO
 
     TST -.-> MET
     TST -.-> TAB
@@ -112,13 +121,12 @@ flowchart TB
     TST -.-> DS
     TST -.-> NET
     TST -.-> TR
+    TST -.-> DEMO
 
     classDef exists fill:#d4edda,stroke:#28a745,color:#111
-    classDef planned fill:#fff3cd,stroke:#ffc107,color:#111,stroke-dasharray: 5 3
     classDef data fill:#e7f1ff,stroke:#0d6efd,color:#111
     classDef contract fill:#f0e6ff,stroke:#8540f5,color:#111
 
-    class FS,FST,EP,SCH,CL,ENC,TAB,SEQ,BL,TRN,LR,XGB,PRD,VIZ,MET,TST,CFG,DS,NET,TR exists
-    class PR,DEMO planned
+    class FS,FST,EP,SCH,CL,ENC,TAB,SEQ,BL,TRN,LR,XGB,PRD,PR,COLAB,VIZ,DEMO,SITE,MET,TST,CFG,DS,NET,TR exists
     class RAW,PIT,CLEAN,FEAT,SB,MOD,PREDS,CK data
     class DD contract
