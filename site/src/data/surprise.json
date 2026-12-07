@@ -1,0 +1,417 @@
+{
+  "season": 2024,
+  "swings": 344207,
+  "min_swings": 500,
+  "situations": [
+    {
+      "id": "batter",
+      "name": "Batter ahead"
+    },
+    {
+      "id": "even",
+      "name": "Even count"
+    },
+    {
+      "id": "pitcher",
+      "name": "Pitcher ahead"
+    }
+  ],
+  "models": [
+    {
+      "id": "xgb",
+      "name": "XGBoost",
+      "bins": [
+        {
+          "situation": "batter",
+          "low": 0,
+          "high": 0.1,
+          "expected": 0.0596,
+          "whiff": 0.2716,
+          "n": 5430
+        },
+        {
+          "situation": "batter",
+          "low": 0.1,
+          "high": 0.2,
+          "expected": 0.1535,
+          "whiff": 0.2617,
+          "n": 10521
+        },
+        {
+          "situation": "batter",
+          "low": 0.2,
+          "high": 0.3,
+          "expected": 0.2516,
+          "whiff": 0.2532,
+          "n": 14537
+        },
+        {
+          "situation": "batter",
+          "low": 0.3,
+          "high": 0.4,
+          "expected": 0.3504,
+          "whiff": 0.2446,
+          "n": 16182
+        },
+        {
+          "situation": "batter",
+          "low": 0.4,
+          "high": 0.5,
+          "expected": 0.4486,
+          "whiff": 0.2251,
+          "n": 15221
+        },
+        {
+          "situation": "batter",
+          "low": 0.5,
+          "high": 0.6,
+          "expected": 0.548,
+          "whiff": 0.2095,
+          "n": 12189
+        },
+        {
+          "situation": "batter",
+          "low": 0.6,
+          "high": 0.8,
+          "expected": 0.6884,
+          "whiff": 0.1845,
+          "n": 15527
+        },
+        {
+          "situation": "batter",
+          "low": 0.8,
+          "high": 1.0,
+          "expected": 0.8694,
+          "whiff": 0.1698,
+          "n": 5719
+        },
+        {
+          "situation": "even",
+          "low": 0,
+          "high": 0.1,
+          "expected": 0.0614,
+          "whiff": 0.266,
+          "n": 7505
+        },
+        {
+          "situation": "even",
+          "low": 0.1,
+          "high": 0.2,
+          "expected": 0.155,
+          "whiff": 0.267,
+          "n": 17710
+        },
+        {
+          "situation": "even",
+          "low": 0.2,
+          "high": 0.3,
+          "expected": 0.2515,
+          "whiff": 0.2611,
+          "n": 26370
+        },
+        {
+          "situation": "even",
+          "low": 0.3,
+          "high": 0.4,
+          "expected": 0.3499,
+          "whiff": 0.2603,
+          "n": 28377
+        },
+        {
+          "situation": "even",
+          "low": 0.4,
+          "high": 0.5,
+          "expected": 0.448,
+          "whiff": 0.251,
+          "n": 24189
+        },
+        {
+          "situation": "even",
+          "low": 0.5,
+          "high": 0.6,
+          "expected": 0.5464,
+          "whiff": 0.244,
+          "n": 16858
+        },
+        {
+          "situation": "even",
+          "low": 0.6,
+          "high": 0.8,
+          "expected": 0.6739,
+          "whiff": 0.2418,
+          "n": 13836
+        },
+        {
+          "situation": "even",
+          "low": 0.8,
+          "high": 1.0,
+          "expected": 0.8756,
+          "whiff": 0.2015,
+          "n": 2253
+        },
+        {
+          "situation": "pitcher",
+          "low": 0,
+          "high": 0.1,
+          "expected": 0.0613,
+          "whiff": 0.2627,
+          "n": 6586
+        },
+        {
+          "situation": "pitcher",
+          "low": 0.1,
+          "high": 0.2,
+          "expected": 0.1542,
+          "whiff": 0.2586,
+          "n": 14029
+        },
+        {
+          "situation": "pitcher",
+          "low": 0.2,
+          "high": 0.3,
+          "expected": 0.252,
+          "whiff": 0.2614,
+          "n": 20137
+        },
+        {
+          "situation": "pitcher",
+          "low": 0.3,
+          "high": 0.4,
+          "expected": 0.3502,
+          "whiff": 0.273,
+          "n": 23215
+        },
+        {
+          "situation": "pitcher",
+          "low": 0.4,
+          "high": 0.5,
+          "expected": 0.4477,
+          "whiff": 0.2753,
+          "n": 20583
+        },
+        {
+          "situation": "pitcher",
+          "low": 0.5,
+          "high": 0.6,
+          "expected": 0.5463,
+          "whiff": 0.2848,
+          "n": 14422
+        },
+        {
+          "situation": "pitcher",
+          "low": 0.6,
+          "high": 0.8,
+          "expected": 0.6729,
+          "whiff": 0.3093,
+          "n": 11719
+        },
+        {
+          "situation": "pitcher",
+          "low": 0.8,
+          "high": 1.0,
+          "expected": 0.8495,
+          "whiff": 0.3361,
+          "n": 1092
+        }
+      ]
+    },
+    {
+      "id": "transformer",
+      "name": "Transformer",
+      "bins": [
+        {
+          "situation": "batter",
+          "low": 0,
+          "high": 0.1,
+          "expected": 0.0559,
+          "whiff": 0.2969,
+          "n": 6363
+        },
+        {
+          "situation": "batter",
+          "low": 0.1,
+          "high": 0.2,
+          "expected": 0.1534,
+          "whiff": 0.2822,
+          "n": 10846
+        },
+        {
+          "situation": "batter",
+          "low": 0.2,
+          "high": 0.3,
+          "expected": 0.2512,
+          "whiff": 0.2564,
+          "n": 13874
+        },
+        {
+          "situation": "batter",
+          "low": 0.3,
+          "high": 0.4,
+          "expected": 0.3498,
+          "whiff": 0.2427,
+          "n": 14830
+        },
+        {
+          "situation": "batter",
+          "low": 0.4,
+          "high": 0.5,
+          "expected": 0.449,
+          "whiff": 0.216,
+          "n": 13550
+        },
+        {
+          "situation": "batter",
+          "low": 0.5,
+          "high": 0.6,
+          "expected": 0.5481,
+          "whiff": 0.2006,
+          "n": 11380
+        },
+        {
+          "situation": "batter",
+          "low": 0.6,
+          "high": 0.8,
+          "expected": 0.6901,
+          "whiff": 0.1838,
+          "n": 15861
+        },
+        {
+          "situation": "batter",
+          "low": 0.8,
+          "high": 1.0,
+          "expected": 0.8842,
+          "whiff": 0.1683,
+          "n": 8622
+        },
+        {
+          "situation": "even",
+          "low": 0,
+          "high": 0.1,
+          "expected": 0.0584,
+          "whiff": 0.2864,
+          "n": 8793
+        },
+        {
+          "situation": "even",
+          "low": 0.1,
+          "high": 0.2,
+          "expected": 0.1543,
+          "whiff": 0.2683,
+          "n": 18422
+        },
+        {
+          "situation": "even",
+          "low": 0.2,
+          "high": 0.3,
+          "expected": 0.2513,
+          "whiff": 0.2691,
+          "n": 24939
+        },
+        {
+          "situation": "even",
+          "low": 0.3,
+          "high": 0.4,
+          "expected": 0.3498,
+          "whiff": 0.2545,
+          "n": 25824
+        },
+        {
+          "situation": "even",
+          "low": 0.4,
+          "high": 0.5,
+          "expected": 0.4482,
+          "whiff": 0.2474,
+          "n": 22160
+        },
+        {
+          "situation": "even",
+          "low": 0.5,
+          "high": 0.6,
+          "expected": 0.5465,
+          "whiff": 0.2395,
+          "n": 16514
+        },
+        {
+          "situation": "even",
+          "low": 0.6,
+          "high": 0.8,
+          "expected": 0.6802,
+          "whiff": 0.2386,
+          "n": 15992
+        },
+        {
+          "situation": "even",
+          "low": 0.8,
+          "high": 1.0,
+          "expected": 0.8735,
+          "whiff": 0.2214,
+          "n": 4454
+        },
+        {
+          "situation": "pitcher",
+          "low": 0,
+          "high": 0.1,
+          "expected": 0.0597,
+          "whiff": 0.2719,
+          "n": 7242
+        },
+        {
+          "situation": "pitcher",
+          "low": 0.1,
+          "high": 0.2,
+          "expected": 0.1543,
+          "whiff": 0.2611,
+          "n": 14954
+        },
+        {
+          "situation": "pitcher",
+          "low": 0.2,
+          "high": 0.3,
+          "expected": 0.2513,
+          "whiff": 0.2668,
+          "n": 20167
+        },
+        {
+          "situation": "pitcher",
+          "low": 0.3,
+          "high": 0.4,
+          "expected": 0.3496,
+          "whiff": 0.2638,
+          "n": 20291
+        },
+        {
+          "situation": "pitcher",
+          "low": 0.4,
+          "high": 0.5,
+          "expected": 0.4479,
+          "whiff": 0.2662,
+          "n": 18272
+        },
+        {
+          "situation": "pitcher",
+          "low": 0.5,
+          "high": 0.6,
+          "expected": 0.5474,
+          "whiff": 0.2865,
+          "n": 13839
+        },
+        {
+          "situation": "pitcher",
+          "low": 0.6,
+          "high": 0.8,
+          "expected": 0.6816,
+          "whiff": 0.306,
+          "n": 14289
+        },
+        {
+          "situation": "pitcher",
+          "low": 0.8,
+          "high": 1.0,
+          "expected": 0.8551,
+          "whiff": 0.336,
+          "n": 2729
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "season": 2024,
+  "pitches": 717247,
+  "counts": [
+    {
+      "balls": 0,
+      "strikes": 0,
+      "n": 183999,
+      "xgb": {
+        "top1": 0.4931,
+        "top2": 0.7755
+      },
+      "transformer": {
+        "top1": 0.4966,
+        "top2": 0.7823
+      }
+    },
+    {
+      "balls": 0,
+      "strikes": 1,
+      "n": 93880,
+      "xgb": {
+        "top1": 0.4523,
+        "top2": 0.7523
+      },
+      "transformer": {
+        "top1": 0.4512,
+        "top2": 0.7527
+      }
+    },
+    {
+      "balls": 0,
+      "strikes": 2,
+      "n": 49335,
+      "xgb": {
+        "top1": 0.5101,
+        "top2": 0.7939
+      },
+      "transformer": {
+        "top1": 0.5167,
+        "top2": 0.8016
+      }
+    },
+    {
+      "balls": 1,
+      "strikes": 0,
+      "n": 68714,
+      "xgb": {
+        "top1": 0.4914,
+        "top2": 0.7838
+      },
+      "transformer": {
+        "top1": 0.4958,
+        "top2": 0.7907
+      }
+    },
+    {
+      "balls": 1,
+      "strikes": 1,
+      "n": 72258,
+      "xgb": {
+        "top1": 0.4478,
+        "top2": 0.7522
+      },
+      "transformer": {
+        "top1": 0.447,
+        "top2": 0.7531
+      }
+    },
+    {
+      "balls": 1,
+      "strikes": 2,
+      "n": 70970,
+      "xgb": {
+        "top1": 0.4813,
+        "top2": 0.7683
+      },
+      "transformer": {
+        "top1": 0.488,
+        "top2": 0.7752
+      }
+    },
+    {
+      "balls": 2,
+      "strikes": 0,
+      "n": 22804,
+      "xgb": {
+        "top1": 0.563,
+        "top2": 0.8259
+      },
+      "transformer": {
+        "top1": 0.5667,
+        "top2": 0.8361
+      }
+    },
+    {
+      "balls": 2,
+      "strikes": 1,
+      "n": 36829,
+      "xgb": {
+        "top1": 0.4962,
+        "top2": 0.7815
+      },
+      "transformer": {
+        "top1": 0.4973,
+        "top2": 0.7877
+      }
+    },
+    {
+      "balls": 2,
+      "strikes": 2,
+      "n": 60084,
+      "xgb": {
+        "top1": 0.4641,
+        "top2": 0.7523
+      },
+      "transformer": {
+        "top1": 0.4733,
+        "top2": 0.7644
+      }
+    },
+    {
+      "balls": 3,
+      "strikes": 0,
+      "n": 6897,
+      "xgb": {
+        "top1": 0.822,
+        "top2": 0.9552
+      },
+      "transformer": {
+        "top1": 0.8131,
+        "top2": 0.9588
+      }
+    },
+    {
+      "balls": 3,
+      "strikes": 1,
+      "n": 15116,
+      "xgb": {
+        "top1": 0.6299,
+        "top2": 0.8689
+      },
+      "transformer": {
+        "top1": 0.6396,
+        "top2": 0.8715
+      }
+    },
+    {
+      "balls": 3,
+      "strikes": 2,
+      "n": 36361,
+      "xgb": {
+        "top1": 0.5426,
+        "top2": 0.817
+      },
+      "transformer": {
+        "top1": 0.5511,
+        "top2": 0.8238
+      }
+    }
+  ]
+}

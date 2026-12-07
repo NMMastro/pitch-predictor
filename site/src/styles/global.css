@@ -12,6 +12,10 @@
   --logreg: #7a7a85;
   --baseline: #4a4a52;
 
+  --count-batter: #338ced;              /* who leads the count */
+  --count-even: #d28e05;
+  --count-pitcher: #e24d8b;
+
   --width: 920px;                       /* widest the content gets */
   --pad: clamp(24px, 8vw, 96px);        /* gap from the screen's left and right edges */
   --frame: calc(var(--width) + 2 * var(--pad));
@@ -125,8 +129,24 @@ footer {
 footer a { color: var(--muted); text-decoration: none; }
 footer a:hover { color: var(--text); }
 
+/* A page section: a titled block with a short note explaining its metric. */
+.block { margin-top: 72px; padding-top: 32px; border-top: 1px solid var(--line); }
+.note { margin: 4px 0 24px; font-size: 14px; color: var(--muted); }
+.note em { color: var(--text-2); }
+.note > span { display: block; }   /* one definition per line */
+.block > h2 + figure { margin-top: 24px; }   /* a section with no note */
+.takeaway { margin: 24px 0 0; padding-left: 14px; border-left: 2px solid var(--faint); max-width: 720px; font-size: 15px; color: var(--text-2); }   /* what a chart means, beyond what it shows */
+.takeaway ul { margin: 0; padding-left: 18px; }
+.takeaway li + li { margin-top: 6px; }
+.takeaway em { font-style: normal; color: var(--text); }
+
 /* Charts: a figure holds controls, the Plot chart, a table view and a caption. */
 figure { margin: 0; }
+figure .controls { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--text-2); }
+figure .controls input { accent-color: var(--text); margin: 0 6px 0 0; }
+figure .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 16px 0 8px; font-size: 12px; color: var(--muted); }
+figure .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+figure .legend[hidden], figure .legend [hidden] { display: none; }
 figure svg [aria-label$="-grid"] { stroke-opacity: 0.08; }
 figure details { margin-top: 12px; font-size: 13px; color: var(--muted); }
 figure summary { cursor: pointer; width: fit-content; }

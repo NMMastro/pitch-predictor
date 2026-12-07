@@ -1,0 +1,2262 @@
+{
+  "season": 2024,
+  "min_pitches": 1000,
+  "pitchers": [
+    {
+      "name": "Justin Verlander",
+      "n": 1580,
+      "main": "Four-seam",
+      "main_share": 0.4854,
+      "xgb": 0.4937,
+      "transformer": 0.4835
+    },
+    {
+      "name": "Jesse Chavez",
+      "n": 1072,
+      "main": "Cutter",
+      "main_share": 0.5131,
+      "xgb": 0.5532,
+      "transformer": 0.5317
+    },
+    {
+      "name": "Charlie Morton",
+      "n": 2791,
+      "main": "Curveball",
+      "main_share": 0.4239,
+      "xgb": 0.4622,
+      "transformer": 0.454
+    },
+    {
+      "name": "Lance Lynn",
+      "n": 2039,
+      "main": "Four-seam",
+      "main_share": 0.4728,
+      "xgb": 0.4782,
+      "transformer": 0.5051
+    },
+    {
+      "name": "Carlos Carrasco",
+      "n": 1693,
+      "main": "Slider",
+      "main_share": 0.2753,
+      "xgb": 0.3934,
+      "transformer": 0.4058
+    },
+    {
+      "name": "Kirby Yates",
+      "n": 1026,
+      "main": "Four-seam",
+      "main_share": 0.6072,
+      "xgb": 0.6199,
+      "transformer": 0.6579
+    },
+    {
+      "name": "Adam Ottavino",
+      "n": 1003,
+      "main": "Slider",
+      "main_share": 0.3948,
+      "xgb": 0.4437,
+      "transformer": 0.4447
+    },
+    {
+      "name": "Jose Quintana",
+      "n": 3086,
+      "main": "Sinker",
+      "main_share": 0.3075,
+      "xgb": 0.3944,
+      "transformer": 0.4235
+    },
+    {
+      "name": "Kyle Gibson",
+      "n": 2764,
+      "main": "Sinker",
+      "main_share": 0.2641,
+      "xgb": 0.3455,
+      "transformer": 0.3622
+    },
+    {
+      "name": "David Robertson",
+      "n": 1211,
+      "main": "Cutter",
+      "main_share": 0.6342,
+      "xgb": 0.6243,
+      "transformer": 0.6391
+    },
+    {
+      "name": "Chase Anderson",
+      "n": 1016,
+      "main": "Cutter",
+      "main_share": 0.3386,
+      "xgb": 0.4281,
+      "transformer": 0.4528
+    },
+    {
+      "name": "Yu Darvish",
+      "n": 1419,
+      "main": "Slider",
+      "main_share": 0.37,
+      "xgb": 0.3862,
+      "transformer": 0.3707
+    },
+    {
+      "name": "Fernando Cruz",
+      "n": 1138,
+      "main": "Splitter",
+      "main_share": 0.4174,
+      "xgb": 0.6186,
+      "transformer": 0.5993
+    },
+    {
+      "name": "Merrill Kelly",
+      "n": 1142,
+      "main": "Cutter",
+      "main_share": 0.2522,
+      "xgb": 0.3222,
+      "transformer": 0.3135
+    },
+    {
+      "name": "Chris Sale",
+      "n": 2815,
+      "main": "Slider",
+      "main_share": 0.4032,
+      "xgb": 0.4821,
+      "transformer": 0.497
+    },
+    {
+      "name": "Hunter Strickland",
+      "n": 1157,
+      "main": "Four-seam",
+      "main_share": 0.3172,
+      "xgb": 0.4667,
+      "transformer": 0.5056
+    },
+    {
+      "name": "Mart\u00edn P\u00e9rez",
+      "n": 2204,
+      "main": "Sinker",
+      "main_share": 0.3657,
+      "xgb": 0.4279,
+      "transformer": 0.4152
+    },
+    {
+      "name": "Tyler Anderson",
+      "n": 2914,
+      "main": "Four-seam",
+      "main_share": 0.3964,
+      "xgb": 0.5367,
+      "transformer": 0.524
+    },
+    {
+      "name": "Shawn Armstrong",
+      "n": 1109,
+      "main": "Four-seam",
+      "main_share": 0.3318,
+      "xgb": 0.4229,
+      "transformer": 0.4112
+    },
+    {
+      "name": "Gerrit Cole",
+      "n": 1986,
+      "main": "Four-seam",
+      "main_share": 0.4537,
+      "xgb": 0.4653,
+      "transformer": 0.4527
+    },
+    {
+      "name": "Nathan Eovaldi",
+      "n": 2622,
+      "main": "Four-seam",
+      "main_share": 0.3696,
+      "xgb": 0.4153,
+      "transformer": 0.4176
+    },
+    {
+      "name": "Sonny Gray",
+      "n": 2483,
+      "main": "Four-seam",
+      "main_share": 0.2384,
+      "xgb": 0.447,
+      "transformer": 0.4543
+    },
+    {
+      "name": "Kyle Hendricks",
+      "n": 2135,
+      "main": "Changeup",
+      "main_share": 0.3874,
+      "xgb": 0.496,
+      "transformer": 0.5002
+    },
+    {
+      "name": "Daniel Hudson",
+      "n": 1093,
+      "main": "Four-seam",
+      "main_share": 0.5069,
+      "xgb": 0.6322,
+      "transformer": 0.634
+    },
+    {
+      "name": "Michael Tonkin",
+      "n": 1419,
+      "main": "Slider",
+      "main_share": 0.451,
+      "xgb": 0.5349,
+      "transformer": 0.5208
+    },
+    {
+      "name": "Albert Su\u00e1rez",
+      "n": 2233,
+      "main": "Four-seam",
+      "main_share": 0.4998,
+      "xgb": 0.4984,
+      "transformer": 0.5101
+    },
+    {
+      "name": "Michael Lorenzen",
+      "n": 2133,
+      "main": "Four-seam",
+      "main_share": 0.2696,
+      "xgb": 0.3849,
+      "transformer": 0.4023
+    },
+    {
+      "name": "Aroldis Chapman",
+      "n": 1128,
+      "main": "Four-seam",
+      "main_share": 0.3342,
+      "xgb": 0.4858,
+      "transformer": 0.5177
+    },
+    {
+      "name": "Ross Stripling",
+      "n": 1358,
+      "main": "Four-seam",
+      "main_share": 0.3071,
+      "xgb": 0.3859,
+      "transformer": 0.3962
+    },
+    {
+      "name": "Andrew Kittredge",
+      "n": 1028,
+      "main": "Slider",
+      "main_share": 0.4942,
+      "xgb": 0.5282,
+      "transformer": 0.5068
+    },
+    {
+      "name": "Zack Wheeler",
+      "n": 3245,
+      "main": "Four-seam",
+      "main_share": 0.4139,
+      "xgb": 0.4348,
+      "transformer": 0.4438
+    },
+    {
+      "name": "Jos\u00e9 Ure\u00f1a",
+      "n": 1759,
+      "main": "Sinker",
+      "main_share": 0.419,
+      "xgb": 0.473,
+      "transformer": 0.4662
+    },
+    {
+      "name": "Patrick Corbin",
+      "n": 2888,
+      "main": "Sinker",
+      "main_share": 0.3566,
+      "xgb": 0.4404,
+      "transformer": 0.4325
+    },
+    {
+      "name": "Buck Farmer",
+      "n": 1168,
+      "main": "Slider",
+      "main_share": 0.3485,
+      "xgb": 0.4795,
+      "transformer": 0.4829
+    },
+    {
+      "name": "Dylan Floro",
+      "n": 1018,
+      "main": "Sinker",
+      "main_share": 0.4931,
+      "xgb": 0.5088,
+      "transformer": 0.5128
+    },
+    {
+      "name": "Andrew Heaney",
+      "n": 2731,
+      "main": "Four-seam",
+      "main_share": 0.5101,
+      "xgb": 0.5218,
+      "transformer": 0.5152
+    },
+    {
+      "name": "Derek Law",
+      "n": 1368,
+      "main": "Cutter",
+      "main_share": 0.3765,
+      "xgb": 0.4693,
+      "transformer": 0.4693
+    },
+    {
+      "name": "Miles Mikolas",
+      "n": 2703,
+      "main": "Slider",
+      "main_share": 0.2838,
+      "xgb": 0.357,
+      "transformer": 0.3836
+    },
+    {
+      "name": "Hoby Milner",
+      "n": 1043,
+      "main": "Slider",
+      "main_share": 0.3231,
+      "xgb": 0.3816,
+      "transformer": 0.4468
+    },
+    {
+      "name": "James Paxton",
+      "n": 1708,
+      "main": "Four-seam",
+      "main_share": 0.5433,
+      "xgb": 0.5521,
+      "transformer": 0.5808
+    },
+    {
+      "name": "Taylor Rogers",
+      "n": 1082,
+      "main": "Sinker",
+      "main_share": 0.5277,
+      "xgb": 0.5656,
+      "transformer": 0.5841
+    },
+    {
+      "name": "Marcus Stroman",
+      "n": 2657,
+      "main": "Sinker",
+      "main_share": 0.3523,
+      "xgb": 0.4046,
+      "transformer": 0.4023
+    },
+    {
+      "name": "Yusei Kikuchi",
+      "n": 2923,
+      "main": "Four-seam",
+      "main_share": 0.4701,
+      "xgb": 0.506,
+      "transformer": 0.5145
+    },
+    {
+      "name": "Jason Adam",
+      "n": 1192,
+      "main": "Four-seam",
+      "main_share": 0.3658,
+      "xgb": 0.4883,
+      "transformer": 0.4883
+    },
+    {
+      "name": "Kevin Gausman",
+      "n": 2868,
+      "main": "Four-seam",
+      "main_share": 0.5188,
+      "xgb": 0.5711,
+      "transformer": 0.5837
+    },
+    {
+      "name": "Jon Gray",
+      "n": 1620,
+      "main": "Four-seam",
+      "main_share": 0.4444,
+      "xgb": 0.5679,
+      "transformer": 0.563
+    },
+    {
+      "name": "Drew Smyly",
+      "n": 1016,
+      "main": "Knuckle curve",
+      "main_share": 0.4862,
+      "xgb": 0.622,
+      "transformer": 0.627
+    },
+    {
+      "name": "Ryne Stanek",
+      "n": 1115,
+      "main": "Four-seam",
+      "main_share": 0.6045,
+      "xgb": 0.626,
+      "transformer": 0.6027
+    },
+    {
+      "name": "Jameson Taillon",
+      "n": 2483,
+      "main": "Four-seam",
+      "main_share": 0.2948,
+      "xgb": 0.4478,
+      "transformer": 0.4583
+    },
+    {
+      "name": "Taijuan Walker",
+      "n": 1435,
+      "main": "Sinker",
+      "main_share": 0.2732,
+      "xgb": 0.3714,
+      "transformer": 0.3707
+    },
+    {
+      "name": "Trevor Williams",
+      "n": 1064,
+      "main": "Four-seam",
+      "main_share": 0.36,
+      "xgb": 0.407,
+      "transformer": 0.4182
+    },
+    {
+      "name": "Frankie Montas",
+      "n": 2693,
+      "main": "Four-seam",
+      "main_share": 0.3279,
+      "xgb": 0.3862,
+      "transformer": 0.3906
+    },
+    {
+      "name": "H\u00e9ctor Neris",
+      "n": 1024,
+      "main": "Four-seam",
+      "main_share": 0.4824,
+      "xgb": 0.5215,
+      "transformer": 0.5361
+    },
+    {
+      "name": "Ben Lively",
+      "n": 2432,
+      "main": "Four-seam",
+      "main_share": 0.308,
+      "xgb": 0.4095,
+      "transformer": 0.4248
+    },
+    {
+      "name": "Luke Weaver",
+      "n": 1588,
+      "main": "Four-seam",
+      "main_share": 0.4975,
+      "xgb": 0.5327,
+      "transformer": 0.5233
+    },
+    {
+      "name": "Austin Gomber",
+      "n": 2621,
+      "main": "Four-seam",
+      "main_share": 0.4037,
+      "xgb": 0.4689,
+      "transformer": 0.4655
+    },
+    {
+      "name": "Jos\u00e9 Leclerc",
+      "n": 1204,
+      "main": "Four-seam",
+      "main_share": 0.348,
+      "xgb": 0.4319,
+      "transformer": 0.4502
+    },
+    {
+      "name": "Nick Pivetta",
+      "n": 2386,
+      "main": "Four-seam",
+      "main_share": 0.4853,
+      "xgb": 0.5394,
+      "transformer": 0.5528
+    },
+    {
+      "name": "Scott Barlow",
+      "n": 1022,
+      "main": "Slider",
+      "main_share": 0.4511,
+      "xgb": 0.4843,
+      "transformer": 0.5225
+    },
+    {
+      "name": "Chris Bassitt",
+      "n": 2959,
+      "main": "Sinker",
+      "main_share": 0.4079,
+      "xgb": 0.4208,
+      "transformer": 0.4167
+    },
+    {
+      "name": "Clay Holmes",
+      "n": 1258,
+      "main": "Sinker",
+      "main_share": 0.562,
+      "xgb": 0.6661,
+      "transformer": 0.6606
+    },
+    {
+      "name": "Adrian Houser",
+      "n": 1131,
+      "main": "Sinker",
+      "main_share": 0.4447,
+      "xgb": 0.4615,
+      "transformer": 0.4713
+    },
+    {
+      "name": "Joe Musgrove",
+      "n": 1626,
+      "main": "Four-seam",
+      "main_share": 0.23,
+      "xgb": 0.3223,
+      "transformer": 0.3296
+    },
+    {
+      "name": "Aaron Nola",
+      "n": 3275,
+      "main": "Knuckle curve",
+      "main_share": 0.3295,
+      "xgb": 0.3911,
+      "transformer": 0.3945
+    },
+    {
+      "name": "Joe Ross",
+      "n": 1210,
+      "main": "Slider",
+      "main_share": 0.3752,
+      "xgb": 0.4388,
+      "transformer": 0.4554
+    },
+    {
+      "name": "Tayler Scott",
+      "n": 1203,
+      "main": "Four-seam",
+      "main_share": 0.4846,
+      "xgb": 0.5245,
+      "transformer": 0.5403
+    },
+    {
+      "name": "Blake Snell",
+      "n": 1773,
+      "main": "Four-seam",
+      "main_share": 0.4631,
+      "xgb": 0.5257,
+      "transformer": 0.5059
+    },
+    {
+      "name": "Jacob Barnes",
+      "n": 1117,
+      "main": "Cutter",
+      "main_share": 0.4924,
+      "xgb": 0.5425,
+      "transformer": 0.5506
+    },
+    {
+      "name": "Colin Rea",
+      "n": 2650,
+      "main": "Sinker",
+      "main_share": 0.3087,
+      "xgb": 0.3642,
+      "transformer": 0.3702
+    },
+    {
+      "name": "Carlos Rod\u00f3n",
+      "n": 3415,
+      "main": "Four-seam",
+      "main_share": 0.4972,
+      "xgb": 0.5394,
+      "transformer": 0.5332
+    },
+    {
+      "name": "Tyler Glasnow",
+      "n": 2011,
+      "main": "Four-seam",
+      "main_share": 0.452,
+      "xgb": 0.5246,
+      "transformer": 0.5316
+    },
+    {
+      "name": "Erick Fedde",
+      "n": 2891,
+      "main": "Cutter",
+      "main_share": 0.3231,
+      "xgb": 0.4535,
+      "transformer": 0.4528
+    },
+    {
+      "name": "Nick Martinez",
+      "n": 2125,
+      "main": "Four-seam",
+      "main_share": 0.2264,
+      "xgb": 0.3407,
+      "transformer": 0.3544
+    },
+    {
+      "name": "Aaron Bummer",
+      "n": 1002,
+      "main": "Slider",
+      "main_share": 0.4242,
+      "xgb": 0.5539,
+      "transformer": 0.5659
+    },
+    {
+      "name": "Kyle Freeland",
+      "n": 1769,
+      "main": "Sinker",
+      "main_share": 0.2657,
+      "xgb": 0.3708,
+      "transformer": 0.3522
+    },
+    {
+      "name": "Seth Lugo",
+      "n": 3281,
+      "main": "Four-seam",
+      "main_share": 0.2386,
+      "xgb": 0.3167,
+      "transformer": 0.3237
+    },
+    {
+      "name": "Max Fried",
+      "n": 2806,
+      "main": "Four-seam",
+      "main_share": 0.3236,
+      "xgb": 0.3852,
+      "transformer": 0.3603
+    },
+    {
+      "name": "Carson Fulmer",
+      "n": 1472,
+      "main": "Changeup",
+      "main_share": 0.2697,
+      "xgb": 0.4158,
+      "transformer": 0.4314
+    },
+    {
+      "name": "Cole Irvin",
+      "n": 1767,
+      "main": "Slurve",
+      "main_share": 0.253,
+      "xgb": 0.3367,
+      "transformer": 0.3599
+    },
+    {
+      "name": "Michael Wacha",
+      "n": 2736,
+      "main": "Changeup",
+      "main_share": 0.3205,
+      "xgb": 0.4072,
+      "transformer": 0.3889
+    },
+    {
+      "name": "Brent Suter",
+      "n": 1022,
+      "main": "Four-seam",
+      "main_share": 0.4305,
+      "xgb": 0.4736,
+      "transformer": 0.4374
+    },
+    {
+      "name": "Cal Quantrill",
+      "n": 2643,
+      "main": "Splitter",
+      "main_share": 0.3224,
+      "xgb": 0.378,
+      "transformer": 0.3772
+    },
+    {
+      "name": "Zach Eflin",
+      "n": 2522,
+      "main": "Cutter",
+      "main_share": 0.2859,
+      "xgb": 0.3684,
+      "transformer": 0.404
+    },
+    {
+      "name": "Walker Buehler",
+      "n": 1595,
+      "main": "Four-seam",
+      "main_share": 0.3016,
+      "xgb": 0.4025,
+      "transformer": 0.4069
+    },
+    {
+      "name": "Paul Blackburn",
+      "n": 1212,
+      "main": "Cutter",
+      "main_share": 0.2203,
+      "xgb": 0.3366,
+      "transformer": 0.3515
+    },
+    {
+      "name": "Jos\u00e9 Alvarado",
+      "n": 1074,
+      "main": "Sinker",
+      "main_share": 0.5968,
+      "xgb": 0.6974,
+      "transformer": 0.702
+    },
+    {
+      "name": "Edwin D\u00edaz",
+      "n": 1073,
+      "main": "Four-seam",
+      "main_share": 0.5322,
+      "xgb": 0.6198,
+      "transformer": 0.6114
+    },
+    {
+      "name": "Jos\u00e9 Berr\u00edos",
+      "n": 2914,
+      "main": "Sinker",
+      "main_share": 0.3339,
+      "xgb": 0.4036,
+      "transformer": 0.4073
+    },
+    {
+      "name": "Matt Strahm",
+      "n": 1026,
+      "main": "Four-seam",
+      "main_share": 0.5292,
+      "xgb": 0.5195,
+      "transformer": 0.4854
+    },
+    {
+      "name": "Tanner Banks",
+      "n": 1194,
+      "main": "Slider",
+      "main_share": 0.4791,
+      "xgb": 0.5109,
+      "transformer": 0.4841
+    },
+    {
+      "name": "Ty Blach",
+      "n": 1133,
+      "main": "Sinker",
+      "main_share": 0.5084,
+      "xgb": 0.5278,
+      "transformer": 0.5128
+    },
+    {
+      "name": "Luis Castillo",
+      "n": 2858,
+      "main": "Four-seam",
+      "main_share": 0.4531,
+      "xgb": 0.4591,
+      "transformer": 0.4447
+    },
+    {
+      "name": "Seranthony Dom\u00ednguez",
+      "n": 1084,
+      "main": "Four-seam",
+      "main_share": 0.4096,
+      "xgb": 0.5323,
+      "transformer": 0.5277
+    },
+    {
+      "name": "Luis Severino",
+      "n": 3180,
+      "main": "Four-seam",
+      "main_share": 0.3516,
+      "xgb": 0.4557,
+      "transformer": 0.4893
+    },
+    {
+      "name": "Chris Flexen",
+      "n": 2797,
+      "main": "Four-seam",
+      "main_share": 0.3711,
+      "xgb": 0.4051,
+      "transformer": 0.4097
+    },
+    {
+      "name": "Josh Hader",
+      "n": 1216,
+      "main": "Sinker",
+      "main_share": 0.7155,
+      "xgb": 0.7138,
+      "transformer": 0.7064
+    },
+    {
+      "name": "Evan Phillips",
+      "n": 1018,
+      "main": "Slider",
+      "main_share": 0.3939,
+      "xgb": 0.5314,
+      "transformer": 0.5216
+    },
+    {
+      "name": "Ranger Suarez",
+      "n": 2451,
+      "main": "Sinker",
+      "main_share": 0.3109,
+      "xgb": 0.3509,
+      "transformer": 0.3754
+    },
+    {
+      "name": "Reynaldo L\u00f3pez",
+      "n": 2110,
+      "main": "Four-seam",
+      "main_share": 0.5517,
+      "xgb": 0.6081,
+      "transformer": 0.582
+    },
+    {
+      "name": "Kenta Maeda",
+      "n": 1958,
+      "main": "Slider",
+      "main_share": 0.3596,
+      "xgb": 0.4346,
+      "transformer": 0.4489
+    },
+    {
+      "name": "Kyle Finnegan",
+      "n": 1067,
+      "main": "Four-seam",
+      "main_share": 0.6757,
+      "xgb": 0.672,
+      "transformer": 0.6823
+    },
+    {
+      "name": "Sean Manaea",
+      "n": 3324,
+      "main": "Four-seam",
+      "main_share": 0.3339,
+      "xgb": 0.5265,
+      "transformer": 0.528
+    },
+    {
+      "name": "A.J. Puk",
+      "n": 1173,
+      "main": "Four-seam",
+      "main_share": 0.4322,
+      "xgb": 0.4885,
+      "transformer": 0.5047
+    },
+    {
+      "name": "Pablo L\u00f3pez",
+      "n": 2986,
+      "main": "Four-seam",
+      "main_share": 0.4035,
+      "xgb": 0.4102,
+      "transformer": 0.4069
+    },
+    {
+      "name": "Tyler Alexander",
+      "n": 1668,
+      "main": "Cutter",
+      "main_share": 0.3177,
+      "xgb": 0.3933,
+      "transformer": 0.3993
+    },
+    {
+      "name": "Nestor Cortes",
+      "n": 2866,
+      "main": "Four-seam",
+      "main_share": 0.4438,
+      "xgb": 0.4655,
+      "transformer": 0.4679
+    },
+    {
+      "name": "Dane Dunning",
+      "n": 1689,
+      "main": "Sinker",
+      "main_share": 0.3783,
+      "xgb": 0.444,
+      "transformer": 0.4577
+    },
+    {
+      "name": "Dakota Hudson",
+      "n": 1510,
+      "main": "Sinker",
+      "main_share": 0.3258,
+      "xgb": 0.3907,
+      "transformer": 0.4212
+    },
+    {
+      "name": "Joe Jim\u00e9nez",
+      "n": 1104,
+      "main": "Slider",
+      "main_share": 0.4973,
+      "xgb": 0.5661,
+      "transformer": 0.5725
+    },
+    {
+      "name": "Tyler Kinley",
+      "n": 1185,
+      "main": "Slider",
+      "main_share": 0.6287,
+      "xgb": 0.6675,
+      "transformer": 0.6456
+    },
+    {
+      "name": "Zack Littell",
+      "n": 2486,
+      "main": "Slider",
+      "main_share": 0.3998,
+      "xgb": 0.4405,
+      "transformer": 0.4425
+    },
+    {
+      "name": "Bailey Ober",
+      "n": 2696,
+      "main": "Four-seam",
+      "main_share": 0.3813,
+      "xgb": 0.4336,
+      "transformer": 0.4214
+    },
+    {
+      "name": "Ryan Yarbrough",
+      "n": 1514,
+      "main": "Sinker",
+      "main_share": 0.2959,
+      "xgb": 0.4472,
+      "transformer": 0.5007
+    },
+    {
+      "name": "Freddy Peralta",
+      "n": 3147,
+      "main": "Four-seam",
+      "main_share": 0.5386,
+      "xgb": 0.537,
+      "transformer": 0.5437
+    },
+    {
+      "name": "Dennis Santana",
+      "n": 1106,
+      "main": "Slider",
+      "main_share": 0.3228,
+      "xgb": 0.3924,
+      "transformer": 0.4195
+    },
+    {
+      "name": "Griffin Jax",
+      "n": 1068,
+      "main": "Slider",
+      "main_share": 0.3745,
+      "xgb": 0.4307,
+      "transformer": 0.4223
+    },
+    {
+      "name": "Mark Leiter Jr.",
+      "n": 1103,
+      "main": "Splitter",
+      "main_share": 0.3626,
+      "xgb": 0.5675,
+      "transformer": 0.5585
+    },
+    {
+      "name": "Tyler Rogers",
+      "n": 1002,
+      "main": "Sinker",
+      "main_share": 0.6387,
+      "xgb": 0.6527,
+      "transformer": 0.6457
+    },
+    {
+      "name": "Michael Soroka",
+      "n": 1442,
+      "main": "Four-seam",
+      "main_share": 0.3239,
+      "xgb": 0.4487,
+      "transformer": 0.4653
+    },
+    {
+      "name": "Bryan Abreu",
+      "n": 1318,
+      "main": "Slider",
+      "main_share": 0.5303,
+      "xgb": 0.5865,
+      "transformer": 0.5827
+    },
+    {
+      "name": "Michael King",
+      "n": 3061,
+      "main": "Sinker",
+      "main_share": 0.281,
+      "xgb": 0.378,
+      "transformer": 0.3718
+    },
+    {
+      "name": "Aaron Civale",
+      "n": 2734,
+      "main": "Cutter",
+      "main_share": 0.3241,
+      "xgb": 0.402,
+      "transformer": 0.4045
+    },
+    {
+      "name": "G\u00e9nesis Cabrera",
+      "n": 1030,
+      "main": "Cutter",
+      "main_share": 0.3932,
+      "xgb": 0.4184,
+      "transformer": 0.4417
+    },
+    {
+      "name": "Cristopher S\u00e1nchez",
+      "n": 2885,
+      "main": "Sinker",
+      "main_share": 0.4721,
+      "xgb": 0.5726,
+      "transformer": 0.5681
+    },
+    {
+      "name": "Jalen Beeks",
+      "n": 1186,
+      "main": "Four-seam",
+      "main_share": 0.5548,
+      "xgb": 0.5388,
+      "transformer": 0.6054
+    },
+    {
+      "name": "Griffin Canning",
+      "n": 2869,
+      "main": "Four-seam",
+      "main_share": 0.3726,
+      "xgb": 0.4228,
+      "transformer": 0.4221
+    },
+    {
+      "name": "Dylan Cease",
+      "n": 3308,
+      "main": "Slider",
+      "main_share": 0.4737,
+      "xgb": 0.5357,
+      "transformer": 0.5305
+    },
+    {
+      "name": "Alex Faedo",
+      "n": 1007,
+      "main": "Slider",
+      "main_share": 0.3962,
+      "xgb": 0.4916,
+      "transformer": 0.4806
+    },
+    {
+      "name": "Jack Flaherty",
+      "n": 2957,
+      "main": "Four-seam",
+      "main_share": 0.4396,
+      "xgb": 0.4559,
+      "transformer": 0.4643
+    },
+    {
+      "name": "Kevin Ginkel",
+      "n": 1184,
+      "main": "Four-seam",
+      "main_share": 0.527,
+      "xgb": 0.5954,
+      "transformer": 0.6064
+    },
+    {
+      "name": "Jeff Hoffman",
+      "n": 1045,
+      "main": "Slider",
+      "main_share": 0.4134,
+      "xgb": 0.5014,
+      "transformer": 0.489
+    },
+    {
+      "name": "Tanner Houck",
+      "n": 2735,
+      "main": "Slider",
+      "main_share": 0.4135,
+      "xgb": 0.4848,
+      "transformer": 0.4874
+    },
+    {
+      "name": "Mitch Keller",
+      "n": 2849,
+      "main": "Four-seam",
+      "main_share": 0.2948,
+      "xgb": 0.3931,
+      "transformer": 0.4089
+    },
+    {
+      "name": "Michael Kopech",
+      "n": 1314,
+      "main": "Four-seam",
+      "main_share": 0.7808,
+      "xgb": 0.7816,
+      "transformer": 0.777
+    },
+    {
+      "name": "Tylor Megill",
+      "n": 1470,
+      "main": "Four-seam",
+      "main_share": 0.4694,
+      "xgb": 0.5014,
+      "transformer": 0.4796
+    },
+    {
+      "name": "Jordan Montgomery",
+      "n": 1929,
+      "main": "Sinker",
+      "main_share": 0.3095,
+      "xgb": 0.4417,
+      "transformer": 0.4412
+    },
+    {
+      "name": "David Peterson",
+      "n": 2071,
+      "main": "Sinker",
+      "main_share": 0.3298,
+      "xgb": 0.437,
+      "transformer": 0.4264
+    },
+    {
+      "name": "Tanner Scott",
+      "n": 1225,
+      "main": "Four-seam",
+      "main_share": 0.5951,
+      "xgb": 0.6049,
+      "transformer": 0.5902
+    },
+    {
+      "name": "Justin Steele",
+      "n": 2046,
+      "main": "Four-seam",
+      "main_share": 0.5968,
+      "xgb": 0.63,
+      "transformer": 0.6285
+    },
+    {
+      "name": "Logan Webb",
+      "n": 3200,
+      "main": "Sinker",
+      "main_share": 0.3969,
+      "xgb": 0.4897,
+      "transformer": 0.4959
+    },
+    {
+      "name": "Clarke Schmidt",
+      "n": 1671,
+      "main": "Cutter",
+      "main_share": 0.3549,
+      "xgb": 0.3902,
+      "transformer": 0.3902
+    },
+    {
+      "name": "Mike Baumann",
+      "n": 1066,
+      "main": "Four-seam",
+      "main_share": 0.4062,
+      "xgb": 0.4972,
+      "transformer": 0.5281
+    },
+    {
+      "name": "Reed Garrett",
+      "n": 1107,
+      "main": "Splitter",
+      "main_share": 0.2719,
+      "xgb": 0.4228,
+      "transformer": 0.421
+    },
+    {
+      "name": "Tim Hill",
+      "n": 1106,
+      "main": "Sinker",
+      "main_share": 0.6944,
+      "xgb": 0.6953,
+      "transformer": 0.7034
+    },
+    {
+      "name": "Jared Koenig",
+      "n": 1024,
+      "main": "Sinker",
+      "main_share": 0.5664,
+      "xgb": 0.5693,
+      "transformer": 0.5273
+    },
+    {
+      "name": "Joe Ryan",
+      "n": 2106,
+      "main": "Four-seam",
+      "main_share": 0.4839,
+      "xgb": 0.4981,
+      "transformer": 0.4953
+    },
+    {
+      "name": "Pedro Avila",
+      "n": 1471,
+      "main": "Four-seam",
+      "main_share": 0.3923,
+      "xgb": 0.4079,
+      "transformer": 0.412
+    },
+    {
+      "name": "Enyel De Los Santos",
+      "n": 1127,
+      "main": "Four-seam",
+      "main_share": 0.4933,
+      "xgb": 0.5617,
+      "transformer": 0.5555
+    },
+    {
+      "name": "Emmanuel Clase",
+      "n": 1106,
+      "main": "Cutter",
+      "main_share": 0.7776,
+      "xgb": 0.783,
+      "transformer": 0.7839
+    },
+    {
+      "name": "Luis Gil",
+      "n": 2810,
+      "main": "Four-seam",
+      "main_share": 0.4872,
+      "xgb": 0.5039,
+      "transformer": 0.4929
+    },
+    {
+      "name": "Robert Suarez",
+      "n": 1016,
+      "main": "Four-seam",
+      "main_share": 0.6811,
+      "xgb": 0.6831,
+      "transformer": 0.6919
+    },
+    {
+      "name": "Matt Waldron",
+      "n": 2450,
+      "main": "Other",
+      "main_share": 0.382,
+      "xgb": 0.3249,
+      "transformer": 0.4008
+    },
+    {
+      "name": "Ryan Feltner",
+      "n": 2577,
+      "main": "Four-seam",
+      "main_share": 0.3597,
+      "xgb": 0.4156,
+      "transformer": 0.4206
+    },
+    {
+      "name": "Trent Thornton",
+      "n": 1139,
+      "main": "Slider",
+      "main_share": 0.5198,
+      "xgb": 0.5259,
+      "transformer": 0.518
+    },
+    {
+      "name": "Triston McKenzie",
+      "n": 1304,
+      "main": "Four-seam",
+      "main_share": 0.5238,
+      "xgb": 0.5521,
+      "transformer": 0.5721
+    },
+    {
+      "name": "Cole Sands",
+      "n": 1154,
+      "main": "Cutter",
+      "main_share": 0.2955,
+      "xgb": 0.3553,
+      "transformer": 0.4021
+    },
+    {
+      "name": "Sean Hjelle",
+      "n": 1209,
+      "main": "Sinker",
+      "main_share": 0.555,
+      "xgb": 0.6319,
+      "transformer": 0.6195
+    },
+    {
+      "name": "Casey Mize",
+      "n": 1789,
+      "main": "Four-seam",
+      "main_share": 0.3823,
+      "xgb": 0.4058,
+      "transformer": 0.4164
+    },
+    {
+      "name": "Bailey Falter",
+      "n": 2137,
+      "main": "Four-seam",
+      "main_share": 0.4876,
+      "xgb": 0.5012,
+      "transformer": 0.4927
+    },
+    {
+      "name": "Peter Lambert",
+      "n": 1039,
+      "main": "Four-seam",
+      "main_share": 0.384,
+      "xgb": 0.4629,
+      "transformer": 0.4466
+    },
+    {
+      "name": "Jake Irvin",
+      "n": 3046,
+      "main": "Four-seam",
+      "main_share": 0.3769,
+      "xgb": 0.4747,
+      "transformer": 0.479
+    },
+    {
+      "name": "Hogan Harris",
+      "n": 1213,
+      "main": "Four-seam",
+      "main_share": 0.5598,
+      "xgb": 0.5796,
+      "transformer": 0.5614
+    },
+    {
+      "name": "Patrick Sandoval",
+      "n": 1444,
+      "main": "Slider",
+      "main_share": 0.2929,
+      "xgb": 0.4051,
+      "transformer": 0.4252
+    },
+    {
+      "name": "Jordan Hicks",
+      "n": 1958,
+      "main": "Sinker",
+      "main_share": 0.5153,
+      "xgb": 0.5654,
+      "transformer": 0.5904
+    },
+    {
+      "name": "Nate Pearson",
+      "n": 1059,
+      "main": "Four-seam",
+      "main_share": 0.4589,
+      "xgb": 0.5656,
+      "transformer": 0.5836
+    },
+    {
+      "name": "Brady Singer",
+      "n": 2972,
+      "main": "Slider",
+      "main_share": 0.4549,
+      "xgb": 0.5239,
+      "transformer": 0.5323
+    },
+    {
+      "name": "Tyler Holton",
+      "n": 1446,
+      "main": "Cutter",
+      "main_share": 0.269,
+      "xgb": 0.4917,
+      "transformer": 0.4931
+    },
+    {
+      "name": "Chris Paddack",
+      "n": 1460,
+      "main": "Four-seam",
+      "main_share": 0.4288,
+      "xgb": 0.4342,
+      "transformer": 0.4274
+    },
+    {
+      "name": "Garrett Cleavinger",
+      "n": 1056,
+      "main": "Slider",
+      "main_share": 0.411,
+      "xgb": 0.5549,
+      "transformer": 0.553
+    },
+    {
+      "name": "Phil Maton",
+      "n": 1212,
+      "main": "Cutter",
+      "main_share": 0.3573,
+      "xgb": 0.4373,
+      "transformer": 0.4299
+    },
+    {
+      "name": "Framber Valdez",
+      "n": 2676,
+      "main": "Sinker",
+      "main_share": 0.4608,
+      "xgb": 0.5381,
+      "transformer": 0.54
+    },
+    {
+      "name": "Justin Lawrence",
+      "n": 1081,
+      "main": "Sinker",
+      "main_share": 0.5819,
+      "xgb": 0.7003,
+      "transformer": 0.679
+    },
+    {
+      "name": "Dean Kremer",
+      "n": 2171,
+      "main": "Four-seam",
+      "main_share": 0.3224,
+      "xgb": 0.4141,
+      "transformer": 0.4242
+    },
+    {
+      "name": "Edward Cabrera",
+      "n": 1734,
+      "main": "Changeup",
+      "main_share": 0.3264,
+      "xgb": 0.3962,
+      "transformer": 0.3904
+    },
+    {
+      "name": "Javier Assad",
+      "n": 2538,
+      "main": "Sinker",
+      "main_share": 0.3542,
+      "xgb": 0.4157,
+      "transformer": 0.4381
+    },
+    {
+      "name": "Cole Ragans",
+      "n": 3285,
+      "main": "Four-seam",
+      "main_share": 0.4213,
+      "xgb": 0.4511,
+      "transformer": 0.4414
+    },
+    {
+      "name": "Nick Lodolo",
+      "n": 1863,
+      "main": "Sinker",
+      "main_share": 0.2856,
+      "xgb": 0.4809,
+      "transformer": 0.4482
+    },
+    {
+      "name": "Jes\u00fas Luzardo",
+      "n": 1083,
+      "main": "Four-seam",
+      "main_share": 0.3564,
+      "xgb": 0.4423,
+      "transformer": 0.4451
+    },
+    {
+      "name": "Joey Wentz",
+      "n": 1224,
+      "main": "Four-seam",
+      "main_share": 0.3652,
+      "xgb": 0.46,
+      "transformer": 0.4959
+    },
+    {
+      "name": "Camilo Doval",
+      "n": 1116,
+      "main": "Slider",
+      "main_share": 0.5108,
+      "xgb": 0.5287,
+      "transformer": 0.5242
+    },
+    {
+      "name": "Yennier Cano",
+      "n": 1028,
+      "main": "Sinker",
+      "main_share": 0.5068,
+      "xgb": 0.6099,
+      "transformer": 0.6333
+    },
+    {
+      "name": "Jos\u00e9 Soriano",
+      "n": 1736,
+      "main": "Sinker",
+      "main_share": 0.4654,
+      "xgb": 0.4868,
+      "transformer": 0.4873
+    },
+    {
+      "name": "Lucas Erceg",
+      "n": 1045,
+      "main": "Four-seam",
+      "main_share": 0.3091,
+      "xgb": 0.4641,
+      "transformer": 0.4526
+    },
+    {
+      "name": "Zac Gallen",
+      "n": 2506,
+      "main": "Four-seam",
+      "main_share": 0.4629,
+      "xgb": 0.4872,
+      "transformer": 0.4924
+    },
+    {
+      "name": "Hunter Greene",
+      "n": 2563,
+      "main": "Four-seam",
+      "main_share": 0.5525,
+      "xgb": 0.5661,
+      "transformer": 0.5771
+    },
+    {
+      "name": "Gavin Williams",
+      "n": 1408,
+      "main": "Four-seam",
+      "main_share": 0.5149,
+      "xgb": 0.5142,
+      "transformer": 0.5057
+    },
+    {
+      "name": "Graham Ashcraft",
+      "n": 1342,
+      "main": "Cutter",
+      "main_share": 0.4858,
+      "xgb": 0.5477,
+      "transformer": 0.538
+    },
+    {
+      "name": "Tobias Myers",
+      "n": 2193,
+      "main": "Four-seam",
+      "main_share": 0.4086,
+      "xgb": 0.43,
+      "transformer": 0.4309
+    },
+    {
+      "name": "MacKenzie Gore",
+      "n": 2994,
+      "main": "Four-seam",
+      "main_share": 0.5538,
+      "xgb": 0.5528,
+      "transformer": 0.5574
+    },
+    {
+      "name": "Bryse Wilson",
+      "n": 1643,
+      "main": "Cutter",
+      "main_share": 0.3488,
+      "xgb": 0.4254,
+      "transformer": 0.4206
+    },
+    {
+      "name": "Erik Miller",
+      "n": 1244,
+      "main": "Four-seam",
+      "main_share": 0.4976,
+      "xgb": 0.578,
+      "transformer": 0.5225
+    },
+    {
+      "name": "Jeremiah Estrada",
+      "n": 1085,
+      "main": "Four-seam",
+      "main_share": 0.5558,
+      "xgb": 0.5512,
+      "transformer": 0.5585
+    },
+    {
+      "name": "Ryne Nelson",
+      "n": 2406,
+      "main": "Four-seam",
+      "main_share": 0.5574,
+      "xgb": 0.5578,
+      "transformer": 0.5665
+    },
+    {
+      "name": "Corbin Burnes",
+      "n": 3079,
+      "main": "Cutter",
+      "main_share": 0.4537,
+      "xgb": 0.4816,
+      "transformer": 0.495
+    },
+    {
+      "name": "Keegan Akin",
+      "n": 1254,
+      "main": "Four-seam",
+      "main_share": 0.559,
+      "xgb": 0.5845,
+      "transformer": 0.5861
+    },
+    {
+      "name": "Logan Gilbert",
+      "n": 3041,
+      "main": "Slider",
+      "main_share": 0.438,
+      "xgb": 0.5081,
+      "transformer": 0.4936
+    },
+    {
+      "name": "Shane Baz",
+      "n": 1206,
+      "main": "Four-seam",
+      "main_share": 0.4793,
+      "xgb": 0.505,
+      "transformer": 0.4942
+    },
+    {
+      "name": "Tarik Skubal",
+      "n": 3102,
+      "main": "Four-seam",
+      "main_share": 0.3275,
+      "xgb": 0.431,
+      "transformer": 0.422
+    },
+    {
+      "name": "Trevor Rogers",
+      "n": 2243,
+      "main": "Four-seam",
+      "main_share": 0.317,
+      "xgb": 0.387,
+      "transformer": 0.391
+    },
+    {
+      "name": "Matthew Liberatore",
+      "n": 1358,
+      "main": "Four-seam",
+      "main_share": 0.2798,
+      "xgb": 0.3535,
+      "transformer": 0.3586
+    },
+    {
+      "name": "Andre Pallante",
+      "n": 1934,
+      "main": "Four-seam",
+      "main_share": 0.5041,
+      "xgb": 0.5646,
+      "transformer": 0.5838
+    },
+    {
+      "name": "Greg Weissert",
+      "n": 1029,
+      "main": "Slider",
+      "main_share": 0.3489,
+      "xgb": 0.482,
+      "transformer": 0.4966
+    },
+    {
+      "name": "Hayden Wesneski",
+      "n": 1075,
+      "main": "Slider",
+      "main_share": 0.4065,
+      "xgb": 0.4856,
+      "transformer": 0.4809
+    },
+    {
+      "name": "Ronel Blanco",
+      "n": 2801,
+      "main": "Four-seam",
+      "main_share": 0.3824,
+      "xgb": 0.4677,
+      "transformer": 0.4484
+    },
+    {
+      "name": "George Kirby",
+      "n": 2967,
+      "main": "Four-seam",
+      "main_share": 0.3448,
+      "xgb": 0.3933,
+      "transformer": 0.4159
+    },
+    {
+      "name": "Bowden Francis",
+      "n": 1558,
+      "main": "Four-seam",
+      "main_share": 0.5128,
+      "xgb": 0.5257,
+      "transformer": 0.5173
+    },
+    {
+      "name": "Josh Winckowski",
+      "n": 1240,
+      "main": "Cutter",
+      "main_share": 0.3516,
+      "xgb": 0.4637,
+      "transformer": 0.4653
+    },
+    {
+      "name": "David Bednar",
+      "n": 1023,
+      "main": "Four-seam",
+      "main_share": 0.5552,
+      "xgb": 0.565,
+      "transformer": 0.5513
+    },
+    {
+      "name": "Trevor Richards",
+      "n": 1182,
+      "main": "Changeup",
+      "main_share": 0.533,
+      "xgb": 0.6015,
+      "transformer": 0.6015
+    },
+    {
+      "name": "Adrian Morejon",
+      "n": 1097,
+      "main": "Sinker",
+      "main_share": 0.3665,
+      "xgb": 0.4895,
+      "transformer": 0.4877
+    },
+    {
+      "name": "Andrew Abbott",
+      "n": 2333,
+      "main": "Four-seam",
+      "main_share": 0.5354,
+      "xgb": 0.5426,
+      "transformer": 0.5594
+    },
+    {
+      "name": "Logan Allen",
+      "n": 1665,
+      "main": "Four-seam",
+      "main_share": 0.3736,
+      "xgb": 0.3934,
+      "transformer": 0.4024
+    },
+    {
+      "name": "Taj Bradley",
+      "n": 2294,
+      "main": "Four-seam",
+      "main_share": 0.4172,
+      "xgb": 0.4359,
+      "transformer": 0.4412
+    },
+    {
+      "name": "Cade Smith",
+      "n": 1293,
+      "main": "Four-seam",
+      "main_share": 0.6999,
+      "xgb": 0.6906,
+      "transformer": 0.6759
+    },
+    {
+      "name": "Reid Detmers",
+      "n": 1557,
+      "main": "Four-seam",
+      "main_share": 0.4239,
+      "xgb": 0.483,
+      "transformer": 0.4798
+    },
+    {
+      "name": "Keider Montero",
+      "n": 1545,
+      "main": "Four-seam",
+      "main_share": 0.4149,
+      "xgb": 0.4595,
+      "transformer": 0.4583
+    },
+    {
+      "name": "Angel Zerpa",
+      "n": 1030,
+      "main": "Sinker",
+      "main_share": 0.4485,
+      "xgb": 0.4602,
+      "transformer": 0.4738
+    },
+    {
+      "name": "Roansy Contreras",
+      "n": 1074,
+      "main": "Four-seam",
+      "main_share": 0.3724,
+      "xgb": 0.4646,
+      "transformer": 0.4786
+    },
+    {
+      "name": "Yuki Matsui",
+      "n": 1035,
+      "main": "Four-seam",
+      "main_share": 0.4116,
+      "xgb": 0.4937,
+      "transformer": 0.5266
+    },
+    {
+      "name": "Cody Bradford",
+      "n": 1175,
+      "main": "Four-seam",
+      "main_share": 0.5234,
+      "xgb": 0.5123,
+      "transformer": 0.5379
+    },
+    {
+      "name": "Osvaldo Bido",
+      "n": 1055,
+      "main": "Four-seam",
+      "main_share": 0.4,
+      "xgb": 0.4502,
+      "transformer": 0.4171
+    },
+    {
+      "name": "Emerson Hancock",
+      "n": 1014,
+      "main": "Four-seam",
+      "main_share": 0.3363,
+      "xgb": 0.3994,
+      "transformer": 0.4162
+    },
+    {
+      "name": "Jos\u00e9 Butt\u00f3",
+      "n": 1356,
+      "main": "Four-seam",
+      "main_share": 0.3208,
+      "xgb": 0.4263,
+      "transformer": 0.444
+    },
+    {
+      "name": "Ryan Walker",
+      "n": 1220,
+      "main": "Sinker",
+      "main_share": 0.5467,
+      "xgb": 0.5877,
+      "transformer": 0.6377
+    },
+    {
+      "name": "Bobby Miller",
+      "n": 1053,
+      "main": "Four-seam",
+      "main_share": 0.3675,
+      "xgb": 0.4473,
+      "transformer": 0.4568
+    },
+    {
+      "name": "Tanner Bibee",
+      "n": 3103,
+      "main": "Four-seam",
+      "main_share": 0.427,
+      "xgb": 0.4393,
+      "transformer": 0.4483
+    },
+    {
+      "name": "JP Sears",
+      "n": 2856,
+      "main": "Four-seam",
+      "main_share": 0.3613,
+      "xgb": 0.4765,
+      "transformer": 0.5014
+    },
+    {
+      "name": "Will Vest",
+      "n": 1248,
+      "main": "Four-seam",
+      "main_share": 0.5713,
+      "xgb": 0.5457,
+      "transformer": 0.5449
+    },
+    {
+      "name": "Kutter Crawford",
+      "n": 2823,
+      "main": "Four-seam",
+      "main_share": 0.3372,
+      "xgb": 0.4421,
+      "transformer": 0.4414
+    },
+    {
+      "name": "Garrett Crochet",
+      "n": 2395,
+      "main": "Four-seam",
+      "main_share": 0.5361,
+      "xgb": 0.5608,
+      "transformer": 0.5407
+    },
+    {
+      "name": "Slade Cecconi",
+      "n": 1290,
+      "main": "Four-seam",
+      "main_share": 0.5488,
+      "xgb": 0.5767,
+      "transformer": 0.5698
+    },
+    {
+      "name": "Ryan Weathers",
+      "n": 1413,
+      "main": "Four-seam",
+      "main_share": 0.3921,
+      "xgb": 0.4494,
+      "transformer": 0.4572
+    },
+    {
+      "name": "Valente Bellozo",
+      "n": 1069,
+      "main": "Four-seam",
+      "main_share": 0.3732,
+      "xgb": 0.4163,
+      "transformer": 0.4041
+    },
+    {
+      "name": "Brayan Bello",
+      "n": 2710,
+      "main": "Sinker",
+      "main_share": 0.4033,
+      "xgb": 0.4948,
+      "transformer": 0.4996
+    },
+    {
+      "name": "Alec Marsh",
+      "n": 2161,
+      "main": "Four-seam",
+      "main_share": 0.3697,
+      "xgb": 0.4271,
+      "transformer": 0.4364
+    },
+    {
+      "name": "Justin Martinez",
+      "n": 1177,
+      "main": "Sinker",
+      "main_share": 0.4477,
+      "xgb": 0.5599,
+      "transformer": 0.5573
+    },
+    {
+      "name": "Grayson Rodriguez",
+      "n": 1879,
+      "main": "Four-seam",
+      "main_share": 0.4768,
+      "xgb": 0.496,
+      "transformer": 0.4949
+    },
+    {
+      "name": "Simeon Woods Richardson",
+      "n": 2295,
+      "main": "Four-seam",
+      "main_share": 0.4026,
+      "xgb": 0.4283,
+      "transformer": 0.4288
+    },
+    {
+      "name": "Nick Sandlin",
+      "n": 1003,
+      "main": "Slider",
+      "main_share": 0.348,
+      "xgb": 0.4158,
+      "transformer": 0.4556
+    },
+    {
+      "name": "Mitchell Parker",
+      "n": 2379,
+      "main": "Four-seam",
+      "main_share": 0.4851,
+      "xgb": 0.4926,
+      "transformer": 0.5065
+    },
+    {
+      "name": "Victor Vodnik",
+      "n": 1341,
+      "main": "Four-seam",
+      "main_share": 0.6324,
+      "xgb": 0.6413,
+      "transformer": 0.6331
+    },
+    {
+      "name": "Spencer Schwellenbach",
+      "n": 1862,
+      "main": "Four-seam",
+      "main_share": 0.2868,
+      "xgb": 0.3673,
+      "transformer": 0.3931
+    },
+    {
+      "name": "Randy V\u00e1squez",
+      "n": 1687,
+      "main": "Four-seam",
+      "main_share": 0.281,
+      "xgb": 0.3402,
+      "transformer": 0.3414
+    },
+    {
+      "name": "Spencer Arrighetti",
+      "n": 2480,
+      "main": "Four-seam",
+      "main_share": 0.4073,
+      "xgb": 0.4371,
+      "transformer": 0.4319
+    },
+    {
+      "name": "Ryan Fernandez",
+      "n": 1165,
+      "main": "Slider",
+      "main_share": 0.4807,
+      "xgb": 0.5648,
+      "transformer": 0.5682
+    },
+    {
+      "name": "Reese Olson",
+      "n": 2000,
+      "main": "Slider",
+      "main_share": 0.2705,
+      "xgb": 0.4435,
+      "transformer": 0.448
+    },
+    {
+      "name": "Cooper Criswell",
+      "n": 1756,
+      "main": "Sinker",
+      "main_share": 0.2967,
+      "xgb": 0.4288,
+      "transformer": 0.4573
+    },
+    {
+      "name": "Alex Vesia",
+      "n": 1202,
+      "main": "Four-seam",
+      "main_share": 0.6306,
+      "xgb": 0.6581,
+      "transformer": 0.6439
+    },
+    {
+      "name": "Tim Herrin",
+      "n": 1132,
+      "main": "Curveball",
+      "main_share": 0.3322,
+      "xgb": 0.4355,
+      "transformer": 0.4505
+    },
+    {
+      "name": "Bryce Miller",
+      "n": 2749,
+      "main": "Four-seam",
+      "main_share": 0.4209,
+      "xgb": 0.4307,
+      "transformer": 0.4322
+    },
+    {
+      "name": "Roddery Mu\u00f1oz",
+      "n": 1460,
+      "main": "Four-seam",
+      "main_share": 0.2719,
+      "xgb": 0.3336,
+      "transformer": 0.3233
+    },
+    {
+      "name": "Luis Ortiz",
+      "n": 2143,
+      "main": "Slider",
+      "main_share": 0.2678,
+      "xgb": 0.4032,
+      "transformer": 0.4074
+    },
+    {
+      "name": "Jared Jones",
+      "n": 1887,
+      "main": "Four-seam",
+      "main_share": 0.4907,
+      "xgb": 0.522,
+      "transformer": 0.5262
+    },
+    {
+      "name": "Joey Estes",
+      "n": 2027,
+      "main": "Four-seam",
+      "main_share": 0.5126,
+      "xgb": 0.557,
+      "transformer": 0.5486
+    },
+    {
+      "name": "Nick Mears",
+      "n": 1055,
+      "main": "Four-seam",
+      "main_share": 0.5981,
+      "xgb": 0.6237,
+      "transformer": 0.6199
+    },
+    {
+      "name": "Anthony Molina",
+      "n": 1023,
+      "main": "Four-seam",
+      "main_share": 0.4829,
+      "xgb": 0.4897,
+      "transformer": 0.4927
+    },
+    {
+      "name": "Hunter Gaddis",
+      "n": 1230,
+      "main": "Slider",
+      "main_share": 0.4463,
+      "xgb": 0.4488,
+      "transformer": 0.4724
+    },
+    {
+      "name": "Shota Imanaga",
+      "n": 2565,
+      "main": "Four-seam",
+      "main_share": 0.5173,
+      "xgb": 0.563,
+      "transformer": 0.5567
+    },
+    {
+      "name": "Yariel Rodr\u00edguez",
+      "n": 1476,
+      "main": "Four-seam",
+      "main_share": 0.4085,
+      "xgb": 0.4959,
+      "transformer": 0.4837
+    },
+    {
+      "name": "Declan Cronin",
+      "n": 1096,
+      "main": "Slider",
+      "main_share": 0.5219,
+      "xgb": 0.604,
+      "transformer": 0.615
+    },
+    {
+      "name": "Jonathan Cannon",
+      "n": 2003,
+      "main": "Sinker",
+      "main_share": 0.2761,
+      "xgb": 0.4024,
+      "transformer": 0.4119
+    },
+    {
+      "name": "Hunter Brown",
+      "n": 2988,
+      "main": "Four-seam",
+      "main_share": 0.3484,
+      "xgb": 0.3865,
+      "transformer": 0.405
+    },
+    {
+      "name": "Carson Spiers",
+      "n": 1554,
+      "main": "Four-seam",
+      "main_share": 0.2979,
+      "xgb": 0.3674,
+      "transformer": 0.3822
+    },
+    {
+      "name": "Ryan Pepiot",
+      "n": 2149,
+      "main": "Four-seam",
+      "main_share": 0.5044,
+      "xgb": 0.5347,
+      "transformer": 0.523
+    },
+    {
+      "name": "Bryce Jarvis",
+      "n": 1006,
+      "main": "Four-seam",
+      "main_share": 0.3459,
+      "xgb": 0.5119,
+      "transformer": 0.507
+    },
+    {
+      "name": "Kevin Kelly",
+      "n": 1033,
+      "main": "Sinker",
+      "main_share": 0.6147,
+      "xgb": 0.6544,
+      "transformer": 0.6621
+    },
+    {
+      "name": "Mitch Spence",
+      "n": 2455,
+      "main": "Cutter",
+      "main_share": 0.3943,
+      "xgb": 0.5128,
+      "transformer": 0.4921
+    },
+    {
+      "name": "DJ Herz",
+      "n": 1561,
+      "main": "Four-seam",
+      "main_share": 0.54,
+      "xgb": 0.5605,
+      "transformer": 0.54
+    },
+    {
+      "name": "Landon Knack",
+      "n": 1255,
+      "main": "Four-seam",
+      "main_share": 0.4622,
+      "xgb": 0.5124,
+      "transformer": 0.5139
+    },
+    {
+      "name": "Orion Kerkering",
+      "n": 1150,
+      "main": "Slider",
+      "main_share": 0.5583,
+      "xgb": 0.5783,
+      "transformer": 0.5417
+    },
+    {
+      "name": "Beau Brieske",
+      "n": 1239,
+      "main": "Four-seam",
+      "main_share": 0.3947,
+      "xgb": 0.4794,
+      "transformer": 0.4851
+    },
+    {
+      "name": "Kyle Harrison",
+      "n": 2078,
+      "main": "Four-seam",
+      "main_share": 0.5756,
+      "xgb": 0.5741,
+      "transformer": 0.578
+    },
+    {
+      "name": "Bryan Woo",
+      "n": 1716,
+      "main": "Four-seam",
+      "main_share": 0.4878,
+      "xgb": 0.4784,
+      "transformer": 0.4808
+    },
+    {
+      "name": "Brandon Pfaadt",
+      "n": 2792,
+      "main": "Four-seam",
+      "main_share": 0.3335,
+      "xgb": 0.4277,
+      "transformer": 0.4284
+    },
+    {
+      "name": "Jared Shuster",
+      "n": 1290,
+      "main": "Four-seam",
+      "main_share": 0.3744,
+      "xgb": 0.5147,
+      "transformer": 0.4992
+    },
+    {
+      "name": "Gavin Stone",
+      "n": 2153,
+      "main": "Changeup",
+      "main_share": 0.2666,
+      "xgb": 0.4217,
+      "transformer": 0.4603
+    },
+    {
+      "name": "Paul Skenes",
+      "n": 2100,
+      "main": "Four-seam",
+      "main_share": 0.391,
+      "xgb": 0.3857,
+      "transformer": 0.4086
+    },
+    {
+      "name": "Mason Miller",
+      "n": 1024,
+      "main": "Four-seam",
+      "main_share": 0.6309,
+      "xgb": 0.6826,
+      "transformer": 0.6875
+    },
+    {
+      "name": "Cade Povich",
+      "n": 1364,
+      "main": "Four-seam",
+      "main_share": 0.4025,
+      "xgb": 0.4472,
+      "transformer": 0.4545
+    },
+    {
+      "name": "David Festa",
+      "n": 1074,
+      "main": "Four-seam",
+      "main_share": 0.4013,
+      "xgb": 0.4544,
+      "transformer": 0.4385
+    },
+    {
+      "name": "Hayden Birdsong",
+      "n": 1363,
+      "main": "Four-seam",
+      "main_share": 0.4424,
+      "xgb": 0.4747,
+      "transformer": 0.4835
+    },
+    {
+      "name": "Yoshinobu Yamamoto",
+      "n": 1726,
+      "main": "Four-seam",
+      "main_share": 0.4143,
+      "xgb": 0.4722,
+      "transformer": 0.4936
+    }
+  ]
+}

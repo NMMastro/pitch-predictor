@@ -48,7 +48,6 @@ const published = [
 <Base
   page="results"
   headline="How well each model predicts the next pitch."
-  sub="All scores are from the 2024 season, held out from training."
 >
   <dl class="key-numbers">
     {keyNumbers.map((k) => (
@@ -120,10 +119,6 @@ const published = [
     .key-numbers { grid-template-columns: 1fr 1fr; }
     .key-numbers div + div:nth-child(3) { padding-left: 0; border-left: 0; }
   }
-
-  .block { margin-top: 72px; padding-top: 32px; border-top: 1px solid var(--line); }
-  .note { margin: 4px 0 24px; max-width: 640px; font-size: 14px; color: var(--muted); }
-  .note em { color: var(--text-2); }
 
   .published .scroll { overflow-x: auto; }
   .published table { max-width: none; min-width: 720px; margin-top: 0; font-size: 14px; color: var(--text-2); }

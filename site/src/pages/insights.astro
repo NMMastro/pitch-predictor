@@ -1,9 +1,48 @@
 ---
 import Base from "../layouts/Base.astro";
+import AccuracyByCount from "../components/AccuracyByCount.astro";
+import Pitchers from "../components/Pitchers.astro";
+import Surprise from "../components/Surprise.astro";
 ---
 
 <Base
   page="insights"
   headline="What the models learned about pitching."
-  sub="Charts in progress."
-/>
+>
+  <section class="block">
+    <h2>Accuracy by count</h2>
+    <AccuracyByCount />
+    <p class="takeaway">
+      Pitches are easiest to call when the batter is ahead: the pitcher has to throw a strike, so he usually goes to
+      his fastball. They are hardest in early counts like 0-1 and 1-1, when the pitcher can throw anything.
+    </p>
+  </section>
+
+  <section class="block">
+    <h2>Which pitchers are predictable</h2>
+    <p class="note">
+      Each dot is a pitcher. Dots above the dashed line are pitchers the model calls better than always guessing their
+      most common pitch type.
+    </p>
+    <Pitchers />
+    <p class="takeaway">
+      The model beats guessing a pitcher's favourite pitch for almost every pitcher. It helps most with pitchers who
+      mix many pitch types, where guessing the favourite pitch rarely works.
+    </p>
+  </section>
+
+  <section class="block">
+    <h2>Does surprise pay?</h2>
+    <p class="note">
+      <span><em>Whiff rate:</em> the share of swings that miss.</span>
+    </p>
+    <Surprise />
+    <div class="takeaway">
+      <ul>
+        <li><em>Batter ahead:</em> the more predictable the pitch, the lower the whiff rate.</li>
+        <li><em>Pitcher ahead:</em> the more predictable the pitch, the higher the whiff rate.</li>
+      </ul>
+    </div>
+  </section>
+</Base>
+

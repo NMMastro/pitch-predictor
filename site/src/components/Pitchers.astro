@@ -1,0 +1,100 @@
+---
+// Per pitcher on the 2024 season: top-1 accuracy against how often he throws his most common pitch type.
+import data from "../data/pitchers.json";
+
+const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+const byAccuracy = [...data.pitchers].sort((a, b) => b.transformer - a.transformer);
+---
+
+<figure class="pitchers">
+  <div class="controls" role="radiogroup" aria-label="Model">
+    <label><input type="radio" name="pitchers-model" value="transformer" checked /> Transformer</label>
+    <label><input type="radio" name="pitchers-model" value="xgb" /> XGBoost</label>
+  </div>
+  <div class="legend">
+    <span><i class="dot"></i>One pitcher</span>
+    <span><i class="diagonal"></i>Always calling his most common pitch type</span>
+  </div>
+  <div class="chart"></div>
+  <details>
+    <summary>Show table</summary>
+    <table>
+      <thead>
+        <tr><th>Pitcher</th><th>Most common pitch type</th><th>Share of pitches</th><th>Top-1 accuracy (Transformer)</th><th>Top-1 accuracy (XGBoost)</th><th>Pitches</th></tr>
+      </thead>
+      <tbody>
+        {byAccuracy.map((p) => (
+          <tr><td>{p.name}</td><td>{p.main}</td><td>{pct(p.main_share)}</td><td>{pct(p.transformer)}</td><td>{pct(p.xgb)}</td><td>{p.n.toLocaleString("en-US")}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+  <figcaption>{data.season} season. Pitchers with {data.min_pitches.toLocaleString("en-US")}+ pitches ({data.pitchers.length}).</figcaption>
+</figure>
+
+<script>
+  import * as Plot from "@observablehq/plot";
+  import data from "../data/pitchers.json";
+
+  const figure = document.querySelector(".pitchers")!;
+  const chart = figure.querySelector<HTMLElement>(".chart")!;
+  const dotKey = figure.querySelector<HTMLElement>(".legend .dot")!;
+  const css = getComputedStyle(document.documentElement);
+  const v = (name: string) => css.getPropertyValue(name).trim();
+  const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+  const DOMAIN = [0.2, 0.85];
+  const RIGHT = 0.6;   // names of dots right of this share sit to their left, so they stay inside the chart
+
+  function draw() {
+    const model = figure.querySelector<HTMLInputElement>("input:checked")!.value as "transformer" | "xgb";
+    const width = chart.clientWidth;
+    const colour = v(`--${model}`);
+    dotKey.style.background = colour;
+    const by = (f: (p: (typeof data.pitchers)[number]) => number) => [...data.pitchers].sort((a, b) => f(b) - f(a));
+    const named = new Set([
+      ...by((p) => p[model]).slice(0, 1),                   // most predictable
+      ...by((p) => -p[model]).slice(0, 1),                  // least predictable
+      ...by((p) => p[model] - p.main_share).slice(0, 2),    // furthest above the line
+    ]);
+    chart.replaceChildren(
+      Plot.plot({
+        width,
+        height: Math.min(width, 560),
+        marginLeft: 56,
+        marginRight: 16,
+        marginTop: 16,
+        marginBottom: 44,
+        style: { background: "transparent", color: v("--muted"), fontSize: width < 560 ? "10px" : "12px" },
+        x: { domain: DOMAIN, grid: true, ticks: 6, tickFormat: ".0%", label: "share of pitches that are his most common pitch type", labelAnchor: "center", labelArrow: "none" },
+        y: { domain: DOMAIN, grid: true, ticks: 6, tickFormat: ".0%", label: "top-1 accuracy", labelAnchor: "center", labelArrow: "none" },
+        marks: [
+          Plot.line([[DOMAIN[0], DOMAIN[0]], [DOMAIN[1], DOMAIN[1]]], { stroke: "rgba(255,255,255,0.3)", strokeDasharray: "4 3" }),
+          Plot.dot(data.pitchers, {
+            x: "main_share", y: model, r: 4, fill: colour, fillOpacity: 0.75, stroke: v("--bg"), strokeWidth: 1,
+            channels: {
+              Pitcher: "name",
+              "Most common pitch type": (d) => `${d.main}, ${pct(d.main_share)}`,
+              "Top-1 accuracy": (d) => pct(d[model]),
+              Pitches: (d) => d.n.toLocaleString("en-US"),
+            },
+            tip: { format: { x: false, y: false }, fill: "#16171a", stroke: "rgba(255,255,255,0.12)" },
+          }),
+          ...(width < 560 ? [] : [false, true].map((right) => Plot.text([...named].filter((d) => d.main_share > RIGHT === right), {
+            x: "main_share", y: model, text: "name", fill: v("--text-2"),
+            dx: right ? -8 : 8, textAnchor: right ? "end" : "start",
+            stroke: v("--bg"), strokeWidth: 3, paintOrder: "stroke",
+          }))),
+        ],
+      }),
+    );
+  }
+
+  figure.addEventListener("change", draw);
+  new ResizeObserver(draw).observe(chart);
+</script>
+
+<style>
+  .pitchers { max-width: 640px; }
+  .legend i.dot { border-radius: 50%; }
+  .legend i.diagonal { width: 14px; height: 0; border-radius: 0; border-top: 1px dashed rgba(255, 255, 255, 0.5); vertical-align: 3px; }
+</style>

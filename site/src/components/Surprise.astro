@@ -1,0 +1,97 @@
+---
+// Whiff rate on swings in the 2024 season, by the model's probability for the pitch actually thrown, per count situation.
+import data from "../data/surprise.json";
+
+const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+const situation = Object.fromEntries(data.situations.map((s) => [s.id, s.name]));
+const models = ["transformer", "xgb"].map((id) => data.models.find((m) => m.id === id)!);   // the featured model first
+---
+
+<figure class="surprise">
+  <div class="controls" role="radiogroup" aria-label="Model">
+    {models.map((m, i) => (
+      <label><input type="radio" name="surprise-model" value={m.id} checked={i === 0} /> {m.name}</label>
+    ))}
+  </div>
+  <div class="legend">
+    {data.situations.map((s) => <span><i style={`background: var(--count-${s.id})`}></i>{s.name}</span>)}
+  </div>
+  <div class="chart"></div>
+  <details>
+    <summary>Show table</summary>
+    {models.map((m) => (
+      <table>
+        <caption>{m.name}</caption>
+        <thead><tr><th>Count</th><th>Probability for the pitch thrown</th><th>Whiff rate</th><th>Swings</th></tr></thead>
+        <tbody>
+          {m.bins.map((b) => (
+            <tr><td>{situation[b.situation]}</td><td>{b.low * 100}–{b.high * 100}%</td><td>{pct(b.whiff)}</td><td>{b.n.toLocaleString("en-US")}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    ))}
+  </details>
+  <figcaption>
+    {data.season} season, {data.swings.toLocaleString("en-US")} swings. Each point is the mean probability of a
+    bin; bins under {data.min_swings} swings are dropped.
+  </figcaption>
+</figure>
+
+<script>
+  import * as Plot from "@observablehq/plot";
+  import data from "../data/surprise.json";
+
+  const figure = document.querySelector(".surprise")!;
+  const chart = figure.querySelector<HTMLElement>(".chart")!;
+  const css = getComputedStyle(document.documentElement);
+  const v = (name: string) => css.getPropertyValue(name).trim();
+  const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+  const names = Object.fromEntries(data.situations.map((s) => [s.id, s.name]));
+  const colour = (id: string) => v(`--count-${id}`);
+
+  function draw() {
+    const id = figure.querySelector<HTMLInputElement>("input:checked")!.value;
+    const points = data.models.find((m) => m.id === id)!.bins.map((b) => ({ ...b, name: names[b.situation] }));
+    const last = data.situations.map((s) => points.filter((p) => p.situation === s.id).at(-1)!);
+    const width = chart.clientWidth;
+    const narrow = width < 560;
+    chart.replaceChildren(
+      Plot.plot({
+        width,
+        height: 400,
+        marginLeft: 56,
+        marginRight: narrow ? 16 : 104,
+        marginTop: 16,
+        marginBottom: 44,
+        style: { background: "transparent", color: v("--muted"), fontSize: narrow ? "10px" : "12px" },
+        x: { domain: [0, 1], grid: true, tickFormat: ".0%", label: "model's probability for the pitch thrown", labelAnchor: "center", labelArrow: "none" },
+        y: { domain: [0.15, 0.35], grid: true, ticks: 5, tickFormat: ".0%", label: "whiff rate", labelAnchor: "center", labelArrow: "none" },
+        marks: [
+          Plot.line(points, { x: "expected", y: "whiff", z: "situation", stroke: (d) => colour(d.situation), strokeWidth: 2 }),
+          Plot.dot(points, {
+            x: "expected", y: "whiff", r: 4, fill: (d) => colour(d.situation), stroke: v("--bg"), strokeWidth: 2,
+            channels: {
+              Count: "name",
+              "Probability for the pitch thrown": (d) => `${d.low * 100}–${d.high * 100}%`,
+              "Whiff rate": (d) => pct(d.whiff),
+              Swings: (d) => d.n.toLocaleString("en-US"),
+            },
+            tip: { format: { x: false, y: false, fill: false }, fill: "#16171a", stroke: "rgba(255,255,255,0.12)" },
+          }),
+          // Name each line at its right end; the legend covers narrow screens.
+          narrow ? null : Plot.text(last, { x: "expected", y: "whiff", text: "name", dx: 10, textAnchor: "start", fill: v("--text-2") }),
+        ],
+      }),
+    );
+  }
+
+  figure.addEventListener("change", draw);
+  new ResizeObserver(draw).observe(chart);
+</script>
+
+<style>
+  .surprise { max-width: 640px; }
+  .chart { min-height: 400px; }
+  details table + table { margin-top: 16px; }
+  details caption { text-align: left; color: var(--text-2); padding-bottom: 6px; }
+</style>

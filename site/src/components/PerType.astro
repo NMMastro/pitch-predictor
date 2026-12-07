@@ -52,8 +52,9 @@ const f = (v: number) => v.toFixed(3);
         marginLeft: 104,
         marginRight: 96,
         marginTop: 24,
+        marginBottom: 40,
         style: { background: "transparent", color: v("--muted"), fontSize: "12px" },
-        x: { domain: [0.15, 0.65], grid: true, label: "F1 →", labelAnchor: "right", ticks: [0.2, 0.3, 0.4, 0.5, 0.6], tickFormat: ".1f" },
+        x: { domain: [0.15, 0.65], grid: true, label: "F1", labelAnchor: "center", labelArrow: "none", ticks: [0.2, 0.3, 0.4, 0.5, 0.6], tickFormat: ".1f" },
         y: { domain: types, label: null, tickSize: 0, tickPadding: 12 },
         marks: [
           // The gap between the two models on each pitch type.

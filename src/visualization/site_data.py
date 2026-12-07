@@ -15,6 +15,7 @@ import argparse
 import json
 import math
 import sys
+from functools import cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -77,6 +78,7 @@ def scoreboard() -> dict:
 COMPARED = {"xgb": "XGBoost", "transformer": "Transformer"}   # the two models drawn side by side
 
 
+@cache
 def model_predictions() -> dict[str, tuple[np.ndarray, np.ndarray]]:
     """Each compared model's 2024 probabilities (PITCH_CLASSES order) and actual classes, same pitches in the same order."""
     out = {}
@@ -86,6 +88,15 @@ def model_predictions() -> dict[str, tuple[np.ndarray, np.ndarray]]:
     if not np.array_equal(out["xgb"][1], out["transformer"][1]):
         raise ValueError("the two prediction files cover different pitches")
     return out
+
+
+@cache
+def pitches() -> pd.DataFrame:
+    """The 2024 pitches in model_predictions() order, with whether each compared model's top-1 call was right."""
+    p = read_predictions("xgb").sort_values("rid").reset_index(drop=True)
+    for model, (proba, y) in model_predictions().items():
+        p[model] = np.asarray(PITCH_CLASSES, dtype=object)[proba.argmax(axis=1)] == y
+    return p
 
 
 def per_type() -> dict:
@@ -133,7 +144,75 @@ def calibration() -> dict:
     return out
 
 
-EXPORTS = {"scoreboard": scoreboard, "per_type": per_type, "calibration": calibration}
+def by_count() -> dict:
+    """Per ball-strike count: each model's top-1 and top-2 accuracy."""
+    p = pitches()
+    hits = {}
+    for model, (proba, y) in model_predictions().items():
+        r = rank(proba, y, PITCH_CLASSES)
+        hits[f"{model}_top1"], hits[f"{model}_top2"] = r <= 1, r <= 2
+    g = pd.DataFrame(hits).groupby([p["balls"].to_numpy(), p["strikes"].to_numpy()])
+    accuracy, n = g.mean(), g.size()
+    return {
+        "season": 2024, "pitches": len(p),
+        "counts": [{"balls": int(b), "strikes": int(s), "n": int(n[b, s]),
+                    **{m: {k: round(float(accuracy.loc[(b, s), f"{m}_{k}"]), 4) for k in ("top1", "top2")}
+                       for m in COMPARED}}
+                   for b, s in accuracy.index],
+    }
+
+
+MIN_PITCHER_PITCHES = 1000   # pitchers with fewer 2024 pitches are left off the pitcher chart
+
+
+def pitchers() -> dict:
+    """Per pitcher: each model's top-1 accuracy, and how often he throws his most common pitch type."""
+    p = pitches()
+    mix = pd.crosstab(p["pitcher"], p["pitch_class"].astype(str))
+    out = p.groupby("pitcher").agg(name=("player_name", "first"), n=("xgb", "size"),
+                                   **{m: (m, "mean") for m in COMPARED})
+    out["main_share"] = mix.max(axis=1) / mix.sum(axis=1)
+    out["main"] = mix.idxmax(axis=1).map(PITCH_NAMES)
+    out = out[out["n"] >= MIN_PITCHER_PITCHES]
+    return {
+        "season": 2024, "min_pitches": MIN_PITCHER_PITCHES,
+        "pitchers": [{"name": " ".join(reversed(str(r.name).split(", "))), "n": int(r.n), "main": r.main,
+                      "main_share": round(r.main_share, 4), **{m: round(getattr(r, m), 4) for m in COMPARED}}
+                     for r in out.itertuples()],
+    }
+
+
+SURPRISE_BINS = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0]
+MIN_BIN_SWINGS = 500   # bins with fewer swings are too noisy to plot
+SWINGS = ["swinging_strike", "swinging_strike_blocked", "foul", "foul_tip", "foul_bunt", "missed_bunt", "hit_into_play"]
+WHIFFS = ["swinging_strike", "swinging_strike_blocked", "foul_tip", "missed_bunt"]
+SITUATIONS = {"batter": "Batter ahead", "even": "Even count", "pitcher": "Pitcher ahead"}
+
+
+def surprise() -> dict:
+    """Whiff rate on swings, by each model's probability for the pitch actually thrown and by who leads the count."""
+    p = pitches()
+    swung = p["description"].isin(SWINGS).to_numpy()
+    b, s_ = p["balls"].to_numpy(), p["strikes"].to_numpy()
+    situation = np.select([s_ > b, s_ == b], ["pitcher", "even"], "batter")
+    out = {"season": 2024, "swings": int(swung.sum()), "min_swings": MIN_BIN_SWINGS,
+           "situations": [{"id": k, "name": v} for k, v in SITUATIONS.items()], "models": []}
+    for model, (proba, y) in model_predictions().items():
+        column = pd.Series(range(len(PITCH_CLASSES)), index=PITCH_CLASSES)[y].to_numpy()
+        expected = proba[np.arange(len(y)), column]   # the model's probability for the pitch thrown
+        df = pd.DataFrame({"bin": pd.cut(expected, SURPRISE_BINS, labels=False), "situation": situation,
+                           "expected": expected, "whiff": p["description"].isin(WHIFFS).to_numpy()})[swung]
+        g = df.groupby(["situation", "bin"]).agg(expected=("expected", "mean"), whiff=("whiff", "mean"), n=("whiff", "size"))
+        g = g[g["n"] >= MIN_BIN_SWINGS]
+        out["models"].append({"id": model, "name": COMPARED[model], "bins": [
+            {"situation": sit, "low": SURPRISE_BINS[int(i)], "high": SURPRISE_BINS[int(i) + 1],
+             "expected": round(r.expected, 4), "whiff": round(r.whiff, 4), "n": int(r.n)}
+            for (sit, i), r in zip(g.index, g.itertuples())]})
+    return out
+
+
+EXPORTS = {"scoreboard": scoreboard, "per_type": per_type, "calibration": calibration, "by_count": by_count,
+           "pitchers": pitchers, "surprise": surprise}
 
 
 def main() -> None:

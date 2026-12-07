@@ -52,12 +52,13 @@ const best = [...data.models].reverse();
     chart.replaceChildren(
       Plot.plot({
         width: chart.clientWidth,
-        height: rows.length * ROW + 40,
+        height: rows.length * ROW + 50,
         marginLeft: 0,
         marginRight: 56,
         marginTop: 8,
+        marginBottom: 40,
         style: { background: "transparent", color: css.getPropertyValue("--muted"), fontSize: "12px" },
-        x: { domain: [0, 100], grid: true, label: "% →", labelAnchor: "right", ticks: [20, 40, 60, 80, 100] },
+        x: { domain: [0, 100], grid: true, label: `top-${metric.slice(3)} accuracy`, labelAnchor: "center", labelArrow: "none", ticks: [20, 40, 60, 80, 100], tickFormat: (d: number) => `${d}%` },
         y: { domain: rows.map((d) => d.name), axis: null, padding: 0 },
         marks: [
           Plot.barX(rows, {
@@ -94,9 +95,5 @@ const best = [...data.models].reverse();
 </script>
 
 <style>
-  .controls { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--text-2); }
-  .controls input { accent-color: var(--text); margin: 0 6px 0 0; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 16px 0 8px; font-size: 12px; color: var(--muted); }
-  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
-  .chart { min-height: 424px; }
+  .chart { min-height: 434px; }
 </style>

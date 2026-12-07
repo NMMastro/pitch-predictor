@@ -66,12 +66,12 @@ const floor = (t: number) => (t === 0 ? "Every prediction" : `≥${t * 100}% con
     return Plot.plot({
       width,
       height: 400,
-      marginLeft: 44,
+      marginLeft: 56,
       marginTop: 24,
       style,
       fx: { domain: calls.filter((c) => c.id === "xgb").map((c) => c.floor), label: null, padding: 0.2 },
       x: { domain: ["transformer", "xgb"], axis: null, paddingInner: 0.15, paddingOuter: 0.8 },
-      y: { domain: [0, 1], grid: true, label: "↑ top-1 accuracy", tickFormat: ".0%" },
+      y: { domain: [0, 1], grid: true, label: "top-1 accuracy", labelAnchor: "center", labelArrow: "none", tickFormat: ".0%" },
       marks: [
         Plot.barY(calls, {
           fx: "floor", x: "id", y: "accuracy", fill: (d) => v(`--${d.id}`), ry2: 4, insetLeft: 1, insetRight: 1,
@@ -96,12 +96,13 @@ const floor = (t: number) => (t === 0 ? "Every prediction" : `≥${t * 100}% con
     return Plot.plot({
       width,
       height: Math.min(width, 480),
-      marginLeft: 44,
+      marginLeft: 56,
       marginRight: 16,
       marginTop: 24,
+      marginBottom: 40,
       style,
-      x: { domain: [0.2, 1], grid: true, label: "top-1 confidence →", labelAnchor: "right", tickFormat: ".0%" },
-      y: { domain: [0.2, 1], grid: true, label: "↑ top-1 accuracy", labelAnchor: "top", tickFormat: ".0%" },
+      x: { domain: [0.2, 1], grid: true, label: "top-1 confidence", labelAnchor: "center", labelArrow: "none", tickFormat: ".0%" },
+      y: { domain: [0.2, 1], grid: true, label: "top-1 accuracy", labelAnchor: "center", labelArrow: "none", tickFormat: ".0%" },
       marks: [
         Plot.line([[0.2, 0.2], [1, 1]], { stroke: "rgba(255,255,255,0.3)", strokeDasharray: "4 3" }),
         Plot.line(points, { x: "confidence", y: "accuracy", z: "id", stroke: (d) => v(`--${d.id}`), strokeWidth: 2 }),
@@ -131,11 +132,6 @@ const floor = (t: number) => (t === 0 ? "Every prediction" : `≥${t * 100}% con
 
 <style>
   .calibration { max-width: 560px; }
-  .controls { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--text-2); }
-  .controls input { accent-color: var(--text); margin: 0 6px 0 0; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 16px 0 8px; font-size: 12px; color: var(--muted); }
-  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
   .legend i.diagonal { width: 14px; height: 0; border-radius: 0; border-top: 1px dashed rgba(255, 255, 255, 0.5); vertical-align: 3px; }
-  .legend [hidden] { display: none; }
   details p { margin: 12px 0 0; }
 </style>
