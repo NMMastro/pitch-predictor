@@ -36,7 +36,7 @@ const fills = (p: number) => Array.from({ length: N_TYPES }, (_, i) => Math.roun
       </div>
     ))}
   </div>
-  <figcaption>{data.season} season, {data.pitches.toLocaleString("en-US")} pitches. Perplexity = exp(log loss).</figcaption>
+  <figcaption>{data.season} season, {data.pitches.toLocaleString("en-US")} pitches.</figcaption>
 </figure>
 
 <style>
@@ -44,10 +44,10 @@ const fills = (p: number) => Array.from({ length: N_TYPES }, (_, i) => Math.roun
   .rows { display: grid; grid-template-columns: max-content minmax(0, 300px) auto; gap: 10px 16px; align-items: center; }
   .row { display: contents; }
   .head { font-size: 12px; color: var(--muted); }
-  .name { font-size: 13px; color: var(--text); }
+  .name { font-size: 13px; color: var(--text); white-space: nowrap; }
   .name.dim { color: var(--muted); }
   .cells { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; }
   .cells i { aspect-ratio: 1; border-radius: 3px; }
   .value { font-size: 12px; color: var(--text-2); font-variant-numeric: tabular-nums; }
-  @media (max-width: 640px) { .rows { grid-template-columns: 110px 1fr auto; } }
+  @media (max-width: 640px) { .rows { grid-template-columns: 110px 1fr auto; } .name { white-space: normal; } }
 </style>

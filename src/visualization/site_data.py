@@ -74,34 +74,6 @@ def scoreboard() -> dict:
     }
 
 
-# Transformer runs on 2024 validation, copied from the team's Drive run notes (not in scoreboard.jsonl,
-# except the final epoch). Each step adds one change to the one above it. (step, seed, log loss, run)
-ABLATION_RUNS = [
-    ("64-pitch window", 1, 1.1908, "all-pitchers-baseline-w64-seed1"),
-    ("+ history context", 1, 1.1658, "all-pitchers-context-w64-seed1"),
-    ("+ history context", 2, 1.1689, "all-pitchers-context-w64-seed2"),
-    ("128-pitch window", 1, 1.1599, "all-pitchers-context-w128-seed1"),
-    ("128-pitch window", 2, 1.1565, "all-pitchers-context-w128-seed2"),
-    ("256-pitch window", 2, 1.1456, "all-pitchers-context-w256-seed2"),
-    ("3 epochs", 2, 1.1401, "all-pitchers-context-w256-seed2-3ep, epoch 3"),
-    ("4 epochs", 2, 1.1375, "all-pitchers-context-w256-seed2-3ep, epoch 4"),
-]
-
-
-def ablation() -> dict:
-    """The transformer's validation log loss as each change was added, with XGBoost's for reference."""
-    runs = load_scoreboard(RESULTS / "scoreboard.jsonl")
-    val = runs[(runs["split"] == "val") & (runs["target"] == "pitch_type")]
-    final = val.loc[val["model"] == "transformer", "log_loss"].min()
-    if round(final, 4) != ABLATION_RUNS[-1][2]:
-        raise ValueError(f"final transformer log loss {final:.4f} differs from the run notes")
-    return {
-        "season": 2024,
-        "xgb_log_loss": round(val.loc[val["model"] == "xgb", "log_loss"].min(), 4),
-        "runs": [{"step": step, "seed": seed, "log_loss": loss, "run": run} for step, seed, loss, run in ABLATION_RUNS],
-    }
-
-
 COMPARED = {"xgb": "XGBoost", "transformer": "Transformer"}   # the two models drawn side by side
 
 
@@ -161,7 +133,7 @@ def calibration() -> dict:
     return out
 
 
-EXPORTS = {"scoreboard": scoreboard, "ablation": ablation, "per_type": per_type, "calibration": calibration}
+EXPORTS = {"scoreboard": scoreboard, "per_type": per_type, "calibration": calibration}
 
 
 def main() -> None:

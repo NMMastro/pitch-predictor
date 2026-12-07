@@ -1,49 +1,136 @@
 ---
 import Base from "../layouts/Base.astro";
 import Scoreboard from "../components/Scoreboard.astro";
-import Ablation from "../components/Ablation.astro";
 import Perplexity from "../components/Perplexity.astro";
 import PerType from "../components/PerType.astro";
 import Calibration from "../components/Calibration.astro";
+import scoreboard from "../data/scoreboard.json";
+import perType from "../data/per_type.json";
+
+// Key numbers, read from the chart data so they can't drift from the charts.
+const byId = Object.fromEntries(scoreboard.models.map((m) => [m.id, m]));
+const transformer = byId.transformer;
+const baselines = scoreboard.models.filter((m) => m.kind === "baseline");
+const bestTop1 = Math.max(...baselines.map((m) => m.top1));
+const bestPerplexity = Math.min(...baselines.map((m) => m.perplexity));
+const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+const wins = perType.types.filter((t) => t.transformer.f1 > t.xgb.f1).length;
+
+const keyNumbers = [
+  { value: pct(transformer.top1), label: `top-1 accuracy, vs ${pct(bestTop1)} for the best baseline` },
+  { value: pct(transformer.top3), label: "top-3 accuracy" },
+  { value: transformer.perplexity.toFixed(1), label: `perplexity out of 10 pitch types, vs ${bestPerplexity.toFixed(1)} for the best baseline` },
+  { value: `${wins} of ${perType.types.length}`, label: "pitch types where the transformer has the higher F1" },
+];
+
+// Published pitch-type models. Setups differ, so the columns that differ are shown.
+const published = [
+  {
+    model: "Our transformer", link: null, architecture: "Encoder transformer, 376k parameters", classes: 10,
+    test: "2024 season, never seen in training (trained on 2016–2023)", top1: "49.5%", logLoss: "1.138",
+  },
+  {
+    model: "Our XGBoost", link: null, architecture: "Gradient-boosted trees", classes: 10,
+    test: "2024 season, never seen in training (trained on 2016–2023)", top1: "49.1%", logLoss: "1.135",
+  },
+  {
+    model: "DiamondAI", link: "https://github.com/sbalagan22/DiamondAI", architecture: "Decoder transformer, ~7.5M parameters", classes: 7,
+    test: "Random 5% of games from the same 2015–2024 seasons", top1: "50.6%", logLoss: "1.138",
+  },
+  {
+    model: "FanGraphs (Morehouse, 2022)", link: "https://community.fangraphs.com/no-pitch-is-an-island-pitch-prediction-with-sequence-to-sequence-deep-learning",
+    architecture: "LSTM encoder-decoder", classes: 7,
+    test: "2021 after July 31; last two pitches of plate appearances with 3+ pitches", top1: "46.0–47.9%", logLoss: "1.22",
+  },
+];
 ---
 
 <Base
   page="results"
-  headline="The transformer matches XGBoost."
-  sub="Both beat the best baseline by more than six points."
+  headline="How well each model predicts the next pitch."
+  sub="All scores are from the 2024 season, held out from training."
 >
+  <dl class="key-numbers">
+    {keyNumbers.map((k) => (
+      <div><dt>{k.value}</dt><dd>{k.label}</dd></div>
+    ))}
+  </dl>
+  <p class="key-source">Transformer, {scoreboard.season} season, {scoreboard.pitches.toLocaleString("en-US")} pitches.</p>
+
   <section class="block">
-    <h2>Every trained model beats every baseline.</h2>
-    <p class="lede">The best baseline predicts from the pitcher's last 200 pitches and is right 42.7% of the time. The transformer is right 49.5% of the time.</p>
+    <h2>Accuracy</h2>
+    <p class="note"><em>Top-N accuracy:</em> the share of pitches where the pitch actually thrown is among the model's N most likely pitch types.</p>
     <Scoreboard />
   </section>
 
   <section class="block">
-    <h2>Out of ten pitch types, both models are down to about three.</h2>
-    <p class="lede">Perplexity turns log loss into a count: how many equally likely pitch types a model is as unsure as. A random guess leaves all 10. The league-wide mix leaves 6.3, the best baseline 3.6, and XGBoost and the transformer 3.1.</p>
+    <h2>Perplexity</h2>
+    <p class="note"><em>Perplexity:</em> exp(log loss), the number of equally likely pitch types the model's uncertainty is equivalent to. A random guess over all 10 scores 10.</p>
     <Perplexity />
   </section>
 
   <section class="block">
-    <h2>Each change moved the transformer closer to XGBoost.</h2>
-    <p class="lede">The first version looked at the pitcher's last 64 pitches and scored 1.1908 log loss. Adding each past pitch's game situation, a 256-pitch window and three more epochs brought it to 1.1375, within 0.003 of XGBoost.</p>
-    <Ablation />
-  </section>
-
-  <section class="block">
-    <h2>The transformer is better on most pitch types, but not changeups.</h2>
-    <p class="lede">It has the higher F1 on 7 of the 10 pitch types. Changeups are the big exception: 0.278 against XGBoost's 0.381.</p>
+    <h2>F1 by pitch type</h2>
+    <p class="note"><em>F1:</em> combines precision (how often a predicted changeup was a changeup) and recall (how often a changeup was predicted as one).</p>
     <PerType />
   </section>
 
   <section class="block">
-    <h2>When either model is confident, it's usually right.</h2>
-    <p class="lede">Both models are right on about half of all pitches. When they're at least 80% confident, XGBoost is right 88% of the time and the transformer 80%, and the transformer makes that call almost twice as often: on 6.3% of pitches against 3.6%.</p>
+    <h2>Confidence</h2>
+    <p class="note"><em>Confidence:</em> the model's probability for its top-1 prediction. A well-calibrated model that is 80% confident is right 80% of the time.</p>
     <Calibration />
+  </section>
+
+  <section class="block">
+    <h2>Published models</h2>
+    <p class="note">The setups differ, so the numbers are not directly comparable. Fewer pitch types and a test set drawn from the training seasons both make the task easier.</p>
+    <figure class="published">
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Model</th><th>Architecture</th><th>Pitch types</th><th>Test set</th><th>Top-1 accuracy</th><th>Log loss</th></tr>
+          </thead>
+          <tbody>
+            {published.map((p) => (
+              <tr class:list={{ ours: !p.link }}>
+                <td>{p.link ? <a href={p.link}>{p.model}</a> : p.model}</td>
+                <td>{p.architecture}</td>
+                <td>{p.classes}</td>
+                <td>{p.test}</td>
+                <td>{p.top1}</td>
+                <td>{p.logLoss}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <figcaption>Published figures as reported by each source. FanGraphs reports top-1 accuracy separately for the second-to-last and last pitch.</figcaption>
+    </figure>
   </section>
 </Base>
 
 <style>
+  .key-numbers { display: grid; grid-template-columns: repeat(4, 1fr); margin: 56px 0 0; border-top: 1px solid var(--line); }
+  .key-numbers div { padding: 20px 20px 0 0; }
+  .key-numbers div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+  .key-numbers dt { color: var(--text); font-size: 28px; font-weight: 510; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .key-numbers dd { margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+  .key-source { margin: 16px 0 0; font: 12px var(--mono); color: var(--faint); }
+  @media (max-width: 640px) {
+    .key-numbers { grid-template-columns: 1fr 1fr; }
+    .key-numbers div + div:nth-child(3) { padding-left: 0; border-left: 0; }
+  }
+
   .block { margin-top: 72px; padding-top: 32px; border-top: 1px solid var(--line); }
-  .lede { margin: 0 0 24px; max-width: 640px; color: var(--muted); }
+  .note { margin: 4px 0 24px; max-width: 640px; font-size: 14px; color: var(--muted); }
+  .note em { color: var(--text-2); }
+
+  .published .scroll { overflow-x: auto; }
+  .published table { max-width: none; min-width: 720px; margin-top: 0; font-size: 14px; color: var(--text-2); }
+  .published th, .published td { text-align: left; vertical-align: top; padding: 10px 16px 10px 0; }
+  .published td:nth-child(3), .published td:nth-child(5), .published td:nth-child(6),
+  .published th:nth-child(3), .published th:nth-child(5), .published th:nth-child(6) { text-align: right; white-space: nowrap; }
+  .published td:nth-child(4) { color: var(--muted); }
+  .published tr.ours td:first-child { color: var(--text); }
+  .published a { color: var(--text); text-decoration-color: var(--faint); text-underline-offset: 3px; }
 </style>

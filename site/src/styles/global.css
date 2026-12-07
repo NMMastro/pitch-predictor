@@ -12,7 +12,10 @@
   --logreg: #7a7a85;
   --baseline: #4a4a52;
 
-  --width: 1040px;
+  --width: 920px;                       /* widest the content gets */
+  --pad: clamp(24px, 8vw, 96px);        /* gap from the screen's left and right edges */
+  --frame: calc(var(--width) + 2 * var(--pad));
+  --nav-pad: clamp(24px, 5vw, 72px);    /* the nav runs wider than the content, as on linear.app */
   --sans: InterVariable, Inter, -apple-system, system-ui, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
@@ -41,9 +44,9 @@ a { color: inherit; }
   border-bottom: 1px solid var(--line);
 }
 .nav-inner {
-  max-width: var(--width);
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 var(--nav-pad);
   height: 56px;
   display: flex;
   align-items: center;
@@ -66,16 +69,16 @@ a { color: inherit; }
 
 /* Phones: brand and Play on the first row, the page links scroll on the second. */
 @media (max-width: 640px) {
-  .nav-inner { height: auto; flex-wrap: wrap; padding-top: 12px; }
+  .nav-inner { height: auto; flex-wrap: wrap; padding: 12px var(--pad) 0; }
   .play { margin-left: auto; }
   .nav-links { order: 3; width: 100%; margin: 0 -10px; padding-bottom: 6px; scrollbar-width: none; }
 }
 
 /* Page */
 main {
-  max-width: var(--width);
+  max-width: var(--frame);
   margin: 0 auto;
-  padding: 72px 24px 96px;
+  padding: 72px var(--pad) 96px;
 }
 .eyebrow { margin: 0 0 20px; font: 12px var(--mono); color: var(--faint); }
 h1 {
@@ -92,9 +95,9 @@ h2 { color: var(--text); font-size: 20px; font-weight: 510; letter-spacing: -0.0
 
 /* Previous / next */
 .pager {
-  max-width: var(--width);
+  max-width: var(--frame);
   margin: 0 auto;
-  padding: 24px;
+  padding: 24px var(--pad);
   display: flex;
   justify-content: space-between;
   border-top: 1px solid var(--line);
@@ -112,9 +115,9 @@ footer {
   font-size: 13px;
 }
 .footer-inner {
-  max-width: var(--width);
+  max-width: var(--frame);
   margin: 0 auto;
-  padding: 24px;
+  padding: 24px var(--pad);
   display: flex;
   flex-wrap: wrap;
   gap: 8px 24px;
