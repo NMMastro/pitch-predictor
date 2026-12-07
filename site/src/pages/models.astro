@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import FeatureGroups from "../components/FeatureGroups.astro";
 import TransformerDiagram from "../components/TransformerDiagram.astro";
+import ModelShapes from "../components/ModelShapes.astro";
 import models from "../data/models.json";
 import scoreboard from "../data/scoreboard.json";
 
@@ -52,6 +53,8 @@ const sideBySide = [
   page="models"
   headline="How each model predicts the next pitch."
 >
+  <ModelShapes />
+
   <section class="block">
     <h2>The bar to beat</h2>
     <p class="lede">

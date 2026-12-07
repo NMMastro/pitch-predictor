@@ -1,0 +1,81 @@
+---
+// The Models opener: the shape of each model, drawn plainly. Line weights are decoration, not real weights.
+---
+
+<figure class="model-shapes">
+  <div>
+    <svg viewBox="13 15 200 155" aria-hidden="true">
+      <g stroke="var(--logreg)" fill="none">
+        <line x1="47" y1="40" x2="122" y2="94" stroke-width="1" />
+        <line x1="47" y1="70" x2="121" y2="97" stroke-width="3" />
+        <line x1="47" y1="100" x2="120" y2="100" stroke-width="1.5" />
+        <line x1="47" y1="130" x2="121" y2="103" stroke-width="2.5" />
+        <line x1="47" y1="160" x2="122" y2="106" stroke-width="0.8" />
+        <line x1="160" y1="100" x2="190" y2="100" stroke-width="1.5" />
+      </g>
+      <g fill="var(--bg)" stroke="var(--logreg)" stroke-width="1.5">
+        {[40, 70, 100, 130, 160].map((y) => <circle cx="40" cy={y} r="7" />)}
+        <circle cx="140" cy="100" r="20" />
+      </g>
+      <text x="140" y="106" text-anchor="middle" class="sigma">Σ</text>
+      <circle cx="198" cy="100" r="7" fill="var(--logreg)" />
+    </svg>
+    <span class="key" style="--c: var(--logreg)"></span>
+    <h3>Logistic regression</h3>
+    <p>One weighted sum of the inputs</p>
+  </div>
+
+  <div>
+    <svg viewBox="232 15 200 155" aria-hidden="true">
+      {[[270, [0.35, 1, 0.55, 0.8]], [332, [0.7, 0.35, 1, 0.5]], [394, [0.9, 0.45, 0.6, 0.35]]].map(([x, leaves]) => (
+        <g>
+          <path stroke="var(--xgb)" stroke-width="1.5" fill="none"
+            d={`M${x} 65L${+x - 14} 100M${x} 65L${+x + 14} 100M${+x - 14} 100L${+x - 21} 135M${+x - 14} 100L${+x - 7} 135M${+x + 14} 100L${+x + 7} 135M${+x + 14} 100L${+x + 21} 135`} />
+          <g fill="var(--xgb)">
+            <circle cx={x} cy="65" r="4" /><circle cx={+x - 14} cy="100" r="4" /><circle cx={+x + 14} cy="100" r="4" />
+            {(leaves as number[]).map((o, i) => <circle cx={+x - 21 + i * 14} cy="135" r="4" opacity={o} />)}
+          </g>
+        </g>
+      ))}
+      <text x="301" y="105" text-anchor="middle" class="plus">+</text>
+      <text x="363" y="105" text-anchor="middle" class="plus">+</text>
+    </svg>
+    <span class="key" style="--c: var(--xgb)"></span>
+    <h3>XGBoost</h3>
+    <p>Many small trees, added together</p>
+  </div>
+
+  <div>
+    <svg viewBox="464 15 200 155" aria-hidden="true">
+      <g stroke="var(--transformer)" fill="none">
+        {[[489, 1, 0.45], [519, 2.6, 0.85], [549, 1.2, 0.5], [579, 3, 0.95], [609, 1.8, 0.7]].map(([x, w, o]) => (
+          <path d={`M639 138Q${(639 + x) / 2} ${138 - (639 - x) * 0.75} ${x} 138`} stroke-width={w} stroke-opacity={o} />
+        ))}
+      </g>
+      {[480, 510, 540, 570, 600].map((x) => <rect x={x} y="140" width="18" height="18" rx="3" class="token" />)}
+      <rect x="630" y="140" width="18" height="18" rx="3" fill="var(--transformer)" fill-opacity="0.2" stroke="var(--transformer)" stroke-width="1.5" />
+    </svg>
+    <span class="key" style="--c: var(--transformer)"></span>
+    <h3>Transformer</h3>
+    <p>Each item looks back at the others</p>
+  </div>
+</figure>
+
+<style>
+  .model-shapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin: 40px 0 0; }
+  svg { display: block; width: 100%; height: auto; margin-bottom: 16px; }
+  .sigma { font: 17px var(--sans); fill: var(--text); }
+  .plus { font: 16px var(--sans); fill: var(--muted); }
+  .token { fill: rgba(255, 255, 255, 0.04); stroke: var(--faint); }
+  .key { display: block; width: 24px; height: 3px; border-radius: 2px; background: var(--c); }
+  h3 { margin: 12px 0 4px; color: var(--text); font-size: 16px; font-weight: 510; }
+  p { margin: 0; font-size: 14px; color: var(--muted); }
+
+  /* Phones: one model per row, drawing beside its name. */
+  @media (max-width: 560px) {
+    .model-shapes { grid-template-columns: 1fr; gap: 28px; }
+    .model-shapes > div { display: grid; grid-template-columns: 120px 1fr; column-gap: 16px; align-items: center; }
+    svg { grid-row: span 3; margin: 0; }
+    h3 { margin-top: 8px; }
+  }
+</style>
