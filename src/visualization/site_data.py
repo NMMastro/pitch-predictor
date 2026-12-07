@@ -211,8 +211,38 @@ def surprise() -> dict:
     return out
 
 
+GROUP_NAMES = {   # tabular feature groups, as the Models page names them
+    "game_state": "Game state", "pitcher_types": "Pitcher's pitch-type mix", "pitcher_zones": "Pitcher's location mix",
+    "batter_mix": "How this batter gets pitched", "previous_pitches": "His last few pitches",
+    "at_bat": "This at-bat so far", "workload": "Workload",
+}
+TRANSFORMER_CHECKPOINT = RESULTS / "checkpoints" / "pitch_type_w256_history_context.pt"
+
+
+def models() -> dict:
+    """How the three models are built: XGBoost's total gain per feature group, and each model's size."""
+    import torch
+    from features.tabular_features import FEATURE_GROUPS
+    runs = Inputs().scoreboard.set_index(["model", "target"])
+    gain = pd.Series(Inputs().booster("pitch_type").get_score(importance_type="total_gain"))
+    group_of = {c: g for g, cols in FEATURE_GROUPS.items() for c in cols}
+    share = gain.groupby(gain.index.map(group_of)).sum().pipe(lambda s: s / s.sum()).sort_values(ascending=False)
+    checkpoint = torch.load(TRANSFORMER_CHECKPOINT, map_location="cpu", weights_only=False)
+    config = checkpoint["model_config"]
+    return {
+        "train_seasons": "2016–2023",
+        "features": len(group_of),
+        "groups": [{"id": g, "name": GROUP_NAMES[g], "features": len(FEATURE_GROUPS[g]), "share": round(s, 4)}
+                   for g, s in share.items()],
+        "xgb": {"rounds": int(runs.loc[("xgb", "pitch_type"), "best_iteration"]) + 1},
+        "transformer": {"window": config["window"], "layers": config["n_layers"],
+                        "heads": config["n_heads"], "width": config["d_model"],
+                        "params": sum(t.numel() for t in checkpoint["state_dict"].values())},
+    }
+
+
 EXPORTS = {"scoreboard": scoreboard, "per_type": per_type, "calibration": calibration, "by_count": by_count,
-           "pitchers": pitchers, "surprise": surprise}
+           "pitchers": pitchers, "surprise": surprise, "models": models}
 
 
 def main() -> None:

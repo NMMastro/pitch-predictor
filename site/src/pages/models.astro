@@ -1,9 +1,157 @@
 ---
 import Base from "../layouts/Base.astro";
+import FeatureGroups from "../components/FeatureGroups.astro";
+import TransformerDiagram from "../components/TransformerDiagram.astro";
+import models from "../data/models.json";
+import scoreboard from "../data/scoreboard.json";
+
+// Numbers read from the data, so the copy can't drift from the models.
+const baselines = scoreboard.models.filter((m) => m.kind === "baseline");   // weakest first
+const best = baselines.at(-1)!;
+const BASELINE_HOW: Record<string, string> = {
+  baseline_league: "how often each pitch type is thrown across baseball. The same guess for every pitch.",
+  baseline_pitcher_career: "how often this pitcher has thrown each type over his whole career so far.",
+  baseline_pitcher_vs_hand: "his mix against batters who hit from the same side as this one.",
+  baseline_pitcher_count: "his mix in this ball-strike count.",
+  baseline_pitcher_last200: "his mix over his last 200 pitches.",
+};
+const t = models.transformer;
+
+// What each tabular feature group holds; names and counts come from the export, so they match the chart.
+const GROUP_WHAT: Record<string, string> = {
+  game_state: "The count, outs, runners, inning, score, both players' handedness, the batter's strike zone, days of rest, ages and fielding alignment",
+  pitcher_types: "How often he throws each pitch type, measured five ways: over his career, his last 200 pitches, against this batter's hand, in this count and in this game",
+  pitcher_zones: "The same five mixes for where he throws, across 13 zones",
+  batter_mix: "The pitch types and locations pitchers have used against this batter",
+  previous_pitches: "The types of his last 5 pitches this game, the locations of his last 3, and the last pitch's result, speed, spin, movement and location",
+  at_bat: "How many pitches in, how many fastballs, breaking balls and off-speed pitches, and how many of the same type in a row",
+  workload: "Pitches thrown this game, and whether he started",
+};
+const featureGroups = Object.keys(GROUP_WHAT).map((id) => ({ ...models.groups.find((g) => g.id === id)!, what: GROUP_WHAT[id] }));
+
+const sideBySide = [
+  {
+    model: "Logistic regression", reads: `${models.features} hand-built features`,
+    history: "Mixes over all his earlier pitches, plus his last 5 this game",
+    size: "One weight per input and pitch type",
+  },
+  {
+    model: "XGBoost", reads: `The same ${models.features} features`,
+    history: "Mixes over all his earlier pitches, plus his last 5 this game",
+    size: `${models.xgb.rounds} rounds of 10 trees`,
+  },
+  {
+    model: "Transformer", reads: "Raw pitches and the current situation",
+    history: `His last ${t.window} pitches, one by one`,
+    size: `${Math.round(t.params / 1000)}k parameters`,
+  },
+];
 ---
 
 <Base
   page="models"
   headline="Three models, from a linear baseline to a transformer."
-  sub="The transformer reads the pitcher's last 256 pitches."
-/>
+  sub={`The transformer reads the pitcher's last ${t.window} pitches.`}
+>
+  <section class="block">
+    <h2>The bar to beat</h2>
+    <p class="lede">
+      A model is only worth something if it beats the obvious guesses. So before training anything, we scored five simple
+      baselines:
+    </p>
+    <ul class="list">
+      {baselines.map((b) => (
+        <li><em>{b.name}:</em> {BASELINE_HOW[b.id]}</li>
+      ))}
+    </ul>
+    <p class="lede">The best of these, the {best.name.toLowerCase()}, is the bar every model has to beat.</p>
+  </section>
+
+  <section class="block">
+    <h2>Logistic regression and XGBoost: hand-built features</h2>
+    <p class="lede">
+      Both models read the same {models.features} features, built by hand from each pitcher's history. Every feature
+      uses only pitches thrown before the one being predicted. They fall into seven groups:
+    </p>
+    <figure class="groups">
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Feature group</th><th>What it includes</th><th>Features</th></tr></thead>
+          <tbody>
+            {featureGroups.map((g) => (
+              <tr><td>{g.name}</td><td>{g.what}</td><td>{g.features}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </figure>
+    <p class="lede">The two models use them differently:</p>
+    <ul class="list">
+      <li><em>Logistic regression</em> weighs each feature and adds them up into one score per pitch type. It is the straight-line reference point.</li>
+      <li><em>XGBoost</em> builds decision trees one after another, each fixing the mistakes of the ones before it.</li>
+    </ul>
+
+    <h3>What XGBoost relies on</h3>
+    <p class="note"><em>Total gain:</em> how much a feature's splits improve XGBoost's fit, summed over every tree.</p>
+    <FeatureGroups />
+    <p class="takeaway">
+      XGBoost leans mostly on what the pitcher usually throws. The pitches just before this one count for much less. The
+      transformer is built the other way round: it reads the pitch sequence itself.
+    </p>
+  </section>
+
+  <section class="block">
+    <h2>The transformer</h2>
+    <p class="lede">
+      The transformer gets no hand-built features. It reads the pitcher's last {t.window} pitches as they happened, plus
+      the situation before this pitch, and works out for itself what matters.
+    </p>
+    <TransformerDiagram />
+    <p class="lede">
+      Attention is what lets it pick out the past pitches that matter for this one. It was trained on every pitcher
+      from {models.train_seasons}.
+    </p>
+  </section>
+
+  <section class="block">
+    <h2>Side by side</h2>
+    <figure class="side">
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Model</th><th>What it reads</th><th>History</th><th>Size</th></tr></thead>
+          <tbody>
+            {sideBySide.map((m) => (
+              <tr><td>{m.model}</td><td>{m.reads}</td><td>{m.history}</td><td>{m.size}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <figcaption>All three are trained on {models.train_seasons} and scored on 2024. Scores are on the Results page.</figcaption>
+    </figure>
+  </section>
+</Base>
+
+<style>
+  .lede { margin: 12px 0 0; }
+  .list { margin: 12px 0 0; padding-left: 18px; }
+  .list li + li { margin-top: 6px; }
+  .lede em, .list em { font-style: normal; color: var(--text); }
+  h3 { margin: 48px 0 0; color: var(--text); font-size: 16px; font-weight: 510; }
+  .lede + :global(figure), .list + :global(figure) { margin-top: 24px; }
+  .block > h2 + figure { margin-top: 24px; }
+  :global(figure) + .lede { margin-top: 24px; }
+
+  .groups .scroll { overflow-x: auto; }
+  .groups table { max-width: none; min-width: 560px; margin-top: 0; font-size: 14px; color: var(--text-2); }
+  .groups th, .groups td { text-align: left; vertical-align: top; padding: 10px 16px 10px 0; }
+  .groups td:first-child { color: var(--text); white-space: nowrap; }
+  .groups td:nth-child(2) { color: var(--muted); }
+  .groups th:last-child, .groups td:last-child { text-align: right; padding-right: 0; }
+  .groups + .lede { margin-top: 24px; }
+
+  .side .scroll { overflow-x: auto; }
+  .side table { max-width: none; min-width: 720px; margin-top: 0; font-size: 14px; color: var(--text-2); }
+  .side th, .side td { text-align: left; vertical-align: top; padding: 10px 16px 10px 0; }
+  .side td:first-child { color: var(--text); white-space: nowrap; }
+  .side td:nth-child(3) { color: var(--muted); }
+</style>

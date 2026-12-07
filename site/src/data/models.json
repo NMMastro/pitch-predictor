@@ -1,0 +1,58 @@
+{
+  "train_seasons": "2016\u20132023",
+  "features": 195,
+  "groups": [
+    {
+      "id": "pitcher_types",
+      "name": "Pitcher's pitch-type mix",
+      "features": 51,
+      "share": 0.767
+    },
+    {
+      "id": "previous_pitches",
+      "name": "His last few pitches",
+      "features": 23,
+      "share": 0.0782
+    },
+    {
+      "id": "pitcher_zones",
+      "name": "Pitcher's location mix",
+      "features": 65,
+      "share": 0.0604
+    },
+    {
+      "id": "game_state",
+      "name": "Game state",
+      "features": 25,
+      "share": 0.0518
+    },
+    {
+      "id": "batter_mix",
+      "name": "How this batter gets pitched",
+      "features": 24,
+      "share": 0.0275
+    },
+    {
+      "id": "at_bat",
+      "name": "This at-bat so far",
+      "features": 5,
+      "share": 0.0122
+    },
+    {
+      "id": "workload",
+      "name": "Workload",
+      "features": 2,
+      "share": 0.0029
+    }
+  ],
+  "xgb": {
+    "rounds": 601
+  },
+  "transformer": {
+    "window": 256,
+    "layers": 2,
+    "heads": 4,
+    "width": 64,
+    "params": 376330
+  }
+}

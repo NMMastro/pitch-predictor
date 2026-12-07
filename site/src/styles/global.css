@@ -135,7 +135,7 @@ footer a:hover { color: var(--text); }
 .note em { color: var(--text-2); }
 .note > span { display: block; }   /* one definition per line */
 .block > h2 + figure { margin-top: 24px; }   /* a section with no note */
-.takeaway { margin: 24px 0 0; padding-left: 14px; border-left: 2px solid var(--faint); max-width: 720px; font-size: 15px; color: var(--text-2); }   /* what a chart means, beyond what it shows */
+.takeaway { margin: 24px 0 0; padding-left: 14px; border-left: 2px solid var(--faint); font-size: 15px; color: var(--text-2); }   /* what a chart means, beyond what it shows */
 .takeaway ul { margin: 0; padding-left: 18px; }
 .takeaway li + li { margin-top: 6px; }
 .takeaway em { font-style: normal; color: var(--text); }

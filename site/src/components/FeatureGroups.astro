@@ -1,0 +1,66 @@
+---
+// XGBoost's total gain on pitch type, summed over each group of its hand-built features.
+import data from "../data/models.json";
+
+const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+---
+
+<figure class="feature-groups">
+  <div class="chart"></div>
+  <details>
+    <summary>Show table</summary>
+    <table>
+      <thead><tr><th>Feature group</th><th>Share of total gain</th><th>Features</th></tr></thead>
+      <tbody>
+        {data.groups.map((g) => (
+          <tr><td>{g.name}</td><td>{pct(g.share)}</td><td>{g.features}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+  <figcaption>XGBoost pitch-type model, {data.features} features in {data.groups.length} groups.</figcaption>
+</figure>
+
+<script>
+  import * as Plot from "@observablehq/plot";
+  import data from "../data/models.json";
+
+  const chart = document.querySelector<HTMLElement>(".feature-groups .chart")!;
+  const css = getComputedStyle(document.documentElement);
+  const v = (name: string) => css.getPropertyValue(name).trim();
+  const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+
+  function draw() {
+    const width = chart.clientWidth;
+    const narrow = width < 560;
+    chart.replaceChildren(
+      Plot.plot({
+        width,
+        height: data.groups.length * 36 + 56,
+        marginLeft: narrow ? 160 : 200,
+        marginRight: 56,
+        marginTop: 8,
+        marginBottom: 44,
+        style: { background: "transparent", color: v("--muted"), fontSize: narrow ? "11px" : "12px" },
+        x: { domain: [0, 0.8], grid: true, ticks: narrow ? [0, 0.4, 0.8] : [0, 0.2, 0.4, 0.6, 0.8], tickFormat: ".0%", label: "share of total gain", labelAnchor: "center", labelArrow: "none" },
+        y: { domain: data.groups.map((g) => g.name), label: null, tickSize: 0, tickPadding: 12, padding: 0.35 },
+        marks: [
+          Plot.barX(data.groups, {
+            x: "share", y: "name", fill: v("--xgb"), rx2: 4,
+            channels: { "Feature group": "name", "Share of total gain": (d) => pct(d.share), Features: "features" },
+            tip: { format: { x: false, y: false }, fill: "#16171a", stroke: "rgba(255,255,255,0.12)" },
+          }),
+          Plot.text(data.groups, { x: "share", y: "name", text: (d) => pct(d.share), textAnchor: "start", dx: 8, fill: v("--text-2") }),
+        ],
+      }),
+    );
+    chart.querySelectorAll<SVGTextElement>('[aria-label="y-axis tick label"] text').forEach((t) => (t.style.fill = v("--text-2")));
+  }
+
+  new ResizeObserver(draw).observe(chart);
+</script>
+
+<style>
+  .feature-groups .chart { max-width: 720px; }
+  .chart { min-height: 308px; }
+</style>

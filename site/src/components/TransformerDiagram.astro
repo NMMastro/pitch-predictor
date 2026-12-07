@@ -1,0 +1,87 @@
+---
+// What the transformer reads and returns, as a top-to-bottom flow: two inputs join, go through the model, and
+// come out as one probability per pitch type. The past pitches shown are an illustration.
+import data from "../data/models.json";
+
+const t = data.transformer;
+const past = ["FF", "SL", "FF", "CH", "SL", "FF"];
+const classes = ["FF", "SI", "SL", "CH", "FC", "CU", "FS", "KC", "SV", "OTHER"];   // schema.PITCH_CLASSES
+---
+
+<figure class="arch" aria-label={`Diagram: the pitcher's last ${t.window} pitches and the current situation go into the transformer, which returns a probability for each of the 10 pitch types.`}>
+  <div class="inputs">
+    <div class="card">
+      <p class="step">Input 1</p>
+      <p class="title">His last {t.window} pitches</p>
+      <ol class="tokens">
+        <li class="more">…</li>
+        {past.map((p) => <li>{p}</li>)}
+      </ol>
+      <p class="sub">Each with its type, location, result, speed, and the situation it was thrown in</p>
+    </div>
+    <div class="card">
+      <p class="step">Input 2</p>
+      <p class="title">The situation now</p>
+      <ol class="tokens"><li class="now">?</li></ol>
+      <p class="sub">Count, outs, runners, score, batter, catcher, inning</p>
+    </div>
+  </div>
+
+  <div class="join" aria-hidden="true"></div>
+  <div class="arrow" aria-hidden="true"></div>
+
+  <div class="card model">
+    <p class="step">Model</p>
+    <p class="title">Transformer</p>
+    <p class="sub">Weighs every past pitch against the situation now. {t.layers} layers, {t.heads} attention heads, {t.params.toLocaleString("en-US")} parameters.</p>
+  </div>
+
+  <div class="arrow" aria-hidden="true"></div>
+
+  <div class="card">
+    <p class="step">Output</p>
+    <p class="title">A probability for each of the 10 pitch types</p>
+    <ol class="tokens out">{classes.map((c) => <li>{c}</li>)}</ol>
+  </div>
+</figure>
+
+<style>
+  .arch { max-width: 720px; }
+  .inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .card { padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: #0e0f11; }
+  .step { margin: 0; font: 11px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: 0.04em; }
+  .title { margin: 4px 0 10px; font-size: 14px; color: var(--text); }
+  .sub { margin: 10px 0 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+
+  .tokens { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .tokens li {
+    width: 36px; height: 30px; display: grid; place-items: center;
+    border: 1px solid var(--line); border-radius: 6px; background: #141518;
+    font: 12px var(--mono); color: var(--text-2);
+  }
+  .tokens li.more { border-style: dashed; color: var(--muted); }
+  .tokens li.now { border-color: var(--transformer); color: var(--text); }
+  .tokens.out li { width: auto; padding: 0 8px; }
+
+  .model { border-color: var(--transformer); background: color-mix(in srgb, var(--transformer) 8%, transparent); }
+  .model .sub { margin-top: 0; }
+
+  /* A bracket from the middle of each input card down to the middle, then an arrow into the next card. */
+  .join { height: 20px; margin: 0 25%; border: 1.5px solid var(--muted); border-top: 0; border-radius: 0 0 8px 8px; }
+  .arrow { position: relative; width: 1.5px; height: 26px; margin: 0 auto 7px; background: var(--muted); }
+  .join + .arrow { height: 20px; }
+  .arrow::after {
+    content: ""; position: absolute; left: -4.5px; bottom: -7px;
+    border: 5px solid transparent; border-top: 7px solid var(--muted); border-bottom: 0;
+  }
+  .card + .arrow { margin-top: 0; }
+
+  /* Phones: the inputs stack, so one straight arrow replaces the bracket. */
+  @media (max-width: 560px) {
+    .inputs { grid-template-columns: 1fr; gap: 0; }
+    .inputs .card + .card { margin-top: 26px; position: relative; }
+    .inputs .card + .card::before { content: "+"; position: absolute; top: -22px; left: 50%; transform: translateX(-50%); color: var(--muted); }
+    .join { display: none; }
+  }
+</style>
