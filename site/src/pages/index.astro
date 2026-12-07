@@ -69,7 +69,7 @@ const team = [
     Transformer on every pitch of the {scoreboard.season} season. <a href={`${base}results/`}>See every model's results →</a>
   </p>
 
-  <a class="challenge" href={`${base}play/`}>
+  <a class="challenge" href={`${base}play/`} style={`--poster: url(${base}play/scherzer-ohtani.webp)`}>
     <span>
       <strong>Can you beat our model?</strong>
       Call 16 pitches from Max Scherzer and Shane Bieber in Game 7 of the 2025 World Series, then see whose calls
@@ -143,13 +143,22 @@ const team = [
   .note a { color: var(--text-2); text-decoration: none; }
   .note a:hover { color: var(--text); }
 
-  /* The pull toward the game: one tinted band, the site's only call to action. */
+  /* The pull toward the game: the game's first matchup, dimmed, behind the site's only call to action. */
   .challenge {
-    display: flex; align-items: center; gap: 24px; margin-top: 40px; padding: 20px 24px;
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; align-items: center; gap: 24px; margin-top: 40px; padding: 28px 24px;
     border: 1px solid var(--transformer); border-radius: 8px;
-    background: color-mix(in srgb, var(--transformer) 8%, transparent);
-    text-decoration: none; font-size: 15px; color: var(--muted);
+    text-decoration: none; font-size: 15px; color: var(--text-2);
   }
+  /* The photo sits on the right and fades out before the text, so the words never sit on the busy signage. */
+  .challenge::before {
+    content: ""; position: absolute; inset: 0 0 0 auto; width: 62%; z-index: -1;
+    background: var(--poster) 50% 45% / cover no-repeat;
+    mask-image: linear-gradient(90deg, transparent, #000 55%);
+    opacity: 0.5; filter: saturate(0.6);
+  }
+  .challenge:hover::before { opacity: 0.65; }
+  .challenge > span:first-child { max-width: 520px; }
   .challenge strong { display: block; margin-bottom: 4px; color: var(--text); font-size: 20px; font-weight: 510; letter-spacing: -0.01em; }
   .challenge .go { flex: none; margin-left: auto; padding: 8px 16px; border-radius: 6px; background: var(--text); color: var(--bg); font-size: 14px; font-weight: 510; }
   .challenge:hover .go { background: var(--text-2); }
@@ -183,6 +192,7 @@ const team = [
     .stats div + div { border-left: 0; }
     .challenge { flex-direction: column; align-items: flex-start; gap: 16px; }
     .challenge .go { margin-left: 0; }
+    .challenge::before { width: 100%; mask-image: linear-gradient(180deg, transparent 30%, #000); opacity: 0.4; }
     .pages { grid-template-columns: 1fr; }
     .team { grid-template-columns: 1fr; }
     .trio { grid-template-columns: 1fr; }
