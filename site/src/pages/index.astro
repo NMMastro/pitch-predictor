@@ -41,11 +41,11 @@ const trio = [
   },
 ];
 
-// Alphabetical by last name.
+// Alphabetical by first name.
 const team = [
   { name: "Alexander Ioanidis", linkedin: "https://www.linkedin.com/in/alexander-ioanidis-735880345/" },
-  { name: "James Knowles", linkedin: "https://www.linkedin.com/in/james-knowles18/" },
   { name: "Evan Lamb", linkedin: "https://www.linkedin.com/in/evanlamb11/" },
+  { name: "James Knowles", linkedin: "https://www.linkedin.com/in/james-knowles18/" },
   { name: "Nate Mastronardi", linkedin: "https://www.linkedin.com/in/natemastronardi/" },
 ];
 ---
@@ -180,10 +180,14 @@ const team = [
   .trio p + p.label { margin-top: 14px; }
   .more { margin: 16px 0 0; }
 
-  .team { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
-  .team a { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; font-size: 13px; color: var(--muted); }
-  .team a:hover { border-color: var(--faint); }
-  .team strong { display: block; margin-bottom: 2px; color: var(--text); font-size: 15px; font-weight: 510; }
+  /* Names split by hairlines, like the stats, so the team doesn't read as more page links. */
+  .team { display: grid; grid-template-columns: repeat(4, 1fr); margin: 24px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .team li { padding: 16px 20px 0; }
+  .team li:first-child { padding-left: 0; }
+  .team li + li { border-left: 1px solid var(--line); }
+  .team a { display: block; text-decoration: none; font: 12px var(--mono); color: var(--faint); }
+  .team a:hover span { color: var(--text-2); }
+  .team strong { display: block; margin-bottom: 4px; color: var(--text); font: 510 15px var(--sans); }
 
   /* Phones: the numbers stack, each under its own hairline; the Play button drops below its text. */
   @media (max-width: 560px) {
@@ -194,7 +198,9 @@ const team = [
     .challenge .go { margin-left: 0; }
     .challenge::before { width: 100%; mask-image: linear-gradient(180deg, transparent 30%, #000); opacity: 0.4; }
     .pages { grid-template-columns: 1fr; }
-    .team { grid-template-columns: 1fr; }
+    .team { grid-template-columns: 1fr; border-top: 0; }
+    .team li, .team li:first-child { padding: 14px 0; border-top: 1px solid var(--line); }
+    .team li + li { border-left: 0; }
     .trio { grid-template-columns: 1fr; }
   }
 </style>
