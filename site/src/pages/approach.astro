@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import PitchMix from "../components/PitchMix.astro";
+import ApproachScene from "../components/ApproachScene.astro";
 import models from "../data/models.json";
 import scoreboard from "../data/scoreboard.json";
 
@@ -25,6 +26,8 @@ const notAllowed = [
 ---
 
 <Base page="approach" headline="The model only sees what a batter could know.">
+  <ApproachScene />
+
   <section class="block">
     <h2>The task</h2>
     <p class="lede">

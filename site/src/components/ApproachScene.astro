@@ -1,0 +1,145 @@
+---
+// The Approach opener: one Play pitch, the moment before it is thrown. Labels animate onto everything the model
+// knows, then onto the pitch it doesn't, then the transformer's call. Drawn over the photo in a 600 × 321 frame.
+import play from "../data/play.json";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const scene = play.rounds.find((r) => r.pitcher === "Max Scherzer" && r.batter === "Will Smith")!;
+const names = play.names as Record<string, string>;
+const PITCH_COLOR: Record<string, string> = {
+  FF: "#ff453a", SI: "#ffd60a", SL: "#ff9f0a", CH: "#30d158", FC: "#0a84ff",
+  CU: "#bf5af2", FS: "#66d4cf", KC: "#ff6fb5", SV: "#ac8e68", OTHER: "#8e8e93",
+};
+const P = "#a684ff";   // --transformer
+const W = "#e9e9ec";
+const surname = (n: string) => n.split(" ").at(-1);
+const hand = (h: string) => (h === "R" ? "R" : "L");
+
+// Situation lines, from the game data.
+const runners = ["first", "second", "third"].filter((_, i) => scene.bases[i]);
+const line1 = [`${scene.half} ${scene.inning}`, `${scene.score.away}–${scene.score.home}`, runners.length ? `runner on ${runners.join(" and ")}` : "bases empty"].join(" · ");
+const line2 = `${scene.balls}–${scene.strikes} count · ${scene.outs ? `${scene.outs} out${scene.outs > 1 ? "s" : ""}` : "no outs"} · earlier:`;
+const earlier = scene.history.map((h) => h.type);
+const calls = Object.entries(scene.predictions.transformer as Record<string, number>).sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+// Pieces of the overlay. d is when each one appears, in seconds.
+const ln = (d: number, x1: number, y1: number, x2: number, y2: number, c: string) =>
+  `<line class="ln" pathLength="1" style="--d:${d}s" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-opacity=".8"/>`;
+const box = (d: number, x: number, y: number, w: number, h: number, c: string) => {
+  const l = 8;
+  return `<rect class="a" style="--d:${d + 0.3}s" x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" fill-opacity=".06" stroke="${c}" stroke-opacity=".3"/>` +
+    `<path class="ln" pathLength="1" style="--d:${d}s" fill="none" stroke="${c}" stroke-width="2" d="M${x} ${y + l}V${y}H${x + l}M${x + w - l} ${y}H${x + w}V${y + l}M${x + w} ${y + h - l}V${y + h}H${x + w - l}M${x + l} ${y + h}H${x}V${y + h - l}"/>`;
+};
+// Tag widths are fitted to their text in the browser; right-anchored tags end at x.
+const tag = (d: number, x: number, y: number, k: string, t: string, c: string, right = false) =>
+  `<g class="a" data-tag ${right ? `data-right="${x}"` : ""} style="--d:${d}s"><rect x="${x}" y="${y}" width="60" height="${t ? 31 : 19}" rx="3" class="chip" stroke="${c}"/>` +
+  `<text class="k" x="${x + 7}" y="${y + 13}" style="fill:${c}">${k}</text>${t ? `<text x="${x + 7}" y="${y + 26}">${t}</text>` : ""}</g>`;
+const bar = (d: number, y: number, code: string, p: number) =>
+  `<text class="a" style="--d:${d}s" x="412" y="${y + 8}">${names[code]}</text>` +
+  `<rect class="bar" style="--d:${d}s" x="478" y="${y}" width="${Math.round(p * 150)}" height="9" rx="2" fill="${PITCH_COLOR[code]}"/>` +
+  `<text class="a" style="--d:${d + 0.5}s" x="${484 + Math.round(p * 150)}" y="${y + 8}">${Math.round(p * 100)}%</text>`;
+
+const overlay =
+  `<g class="scan"><rect x="-30" width="30" height="321" fill="${P}" fill-opacity=".1"/><rect width="1.5" height="321" fill="${P}"/></g>` +
+  box(0.5, 250, 78, 72, 236, W) + tag(0.85, 244, 80, "Pitcher", `${scene.pitcher} · throws R`, W, true) +
+  box(1.0, 440, 2, 52, 186, W) + ln(1.25, 492, 150, 520, 214, W) + tag(1.4, 470, 214, "Batter", `${scene.batter} · bats ${hand(scene.bats)}`, W) +
+  `<circle class="a" style="--d:1.6s" cx="390" cy="62" r="3" fill="${W}"/>` + ln(1.6, 390, 58, 390, 42, W) + tag(1.8, 358, 23, "Catcher", "", W) +
+  box(2.0, 360, 80, 46, 55, W) + ln(2.25, 383, 135, 383, 206, W) + tag(2.4, 330, 206, "Strike zone", `${scene.zone.bottom} to ${scene.zone.top} ft for ${surname(scene.batter)}`, W) +
+  `<g class="a" style="--d:2.8s"><rect x="12" y="250" width="226" height="60" rx="4" class="chip" stroke="${W}" style="stroke-opacity:.3"/>` +
+  `<text class="k" x="22" y="266">Situation</text><text x="22" y="282">${line1}</text><text x="22" y="299">${line2}</text></g>` +
+  earlier.map((p, i) => `<circle class="a" style="--d:${3.1 + i * 0.15}s" cx="${190 + i * 14}" cy="295" r="4.5" fill="${PITCH_COLOR[p]}"><title>${names[p]}</title></circle>`).join("") +
+  `<g class="pulse" style="--d:4.1s">${box(3.5, 306, 92, 36, 42, P)}</g>` + ln(3.75, 324, 92, 300, 58, P) + tag(3.9, 346, 26, "This pitch", "Not thrown yet", P, true) +
+  `<g class="a" style="--d:4.5s"><rect x="402" y="252" width="190" height="62" rx="4" class="chip" stroke="${P}"/><text class="k" x="412" y="267" style="fill:${P}">Transformer's call</text></g>` +
+  calls.map(([code, p], i) => bar(4.7 + i * 0.15, 273 + i * 13, code, p)).join("");
+---
+
+<figure class="hero-scene">
+  <div class="frame">
+    <div class="stage">
+      <img src={`${base}play/scherzer-smith.webp`} alt="" />
+      <svg viewBox="0 0 600 321" aria-hidden="true" set:html={overlay}></svg>
+    </div>
+  </div>
+  <div class="controls">
+    <button type="button" class="replay">Replay</button>
+  </div>
+</figure>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".hero-scene").forEach((fig) => {
+    const svg = fig.querySelector("svg")!;
+    // Fit each tag's box to its text; right-anchored tags keep their right edge.
+    svg.querySelectorAll<SVGGElement>("g[data-tag]").forEach((g) => {
+      const rect = g.querySelector("rect")!;
+      const texts = [...g.querySelectorAll("text")];
+      const w = Math.ceil(Math.max(...texts.map((t) => t.getBBox().width))) + 16;
+      rect.setAttribute("width", String(w));
+      if (g.dataset.right) {
+        const x = Number(g.dataset.right) - w;
+        rect.setAttribute("x", String(x));
+        texts.forEach((t) => t.setAttribute("x", String(x + 7)));
+      }
+    });
+    // On narrow screens the frame scrolls sideways: pan from the pitcher to the transformer's call as the labels
+    // appear, and stop as soon as the reader touches it.
+    const frame = fig.querySelector<HTMLElement>(".frame")!;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let pan = 0;
+    const stop = () => cancelAnimationFrame(pan);
+    ["pointerdown", "wheel", "touchstart"].forEach((e) => frame.addEventListener(e, stop, { passive: true }));
+    const sweep = () => {
+      const max = frame.scrollWidth - frame.clientWidth;
+      if (max <= 0 || still) return;
+      const start = performance.now() + 600, length = 5000;
+      const step = (now: number) => {
+        const t = Math.min(Math.max((now - start) / length, 0), 1);
+        frame.scrollLeft = max * (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+        if (t < 1) pan = requestAnimationFrame(step);
+      };
+      stop();
+      frame.scrollLeft = 0;
+      pan = requestAnimationFrame(step);
+    };
+    const play = () => { fig.classList.remove("run"); void fig.offsetWidth; fig.classList.add("run"); sweep(); };
+    fig.querySelector(".replay")!.addEventListener("click", play);
+    play();
+  });
+</script>
+
+<style is:global>
+  /* Global because the overlay is injected as HTML; everything is prefixed .hero-scene. */
+  .hero-scene { margin: 40px 0 0; }
+  .hero-scene .frame { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
+  .hero-scene .stage { position: relative; min-width: 600px; aspect-ratio: 600 / 321; background: #0b0b0b; }
+  .hero-scene img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: bottom; filter: grayscale(1) contrast(1.15) brightness(0.5); }
+  .hero-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero-scene svg text { font: 11px var(--sans); fill: #f1f1f1; }
+  .hero-scene svg .k { font-family: var(--mono); fill: #a5a5ab; }
+  .hero-scene .chip { fill: #0c0c0e; fill-opacity: 0.85; stroke-opacity: 0.55; }
+  .hero-scene .controls { display: flex; justify-content: flex-end; margin-top: 12px; }
+  .hero-scene .replay { flex: none; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: none; color: var(--muted); font: 12px var(--mono); cursor: pointer; }
+  .hero-scene .replay:hover { color: var(--text); border-color: var(--faint); }
+
+  /* The animation: lines draw, labels fade up, bars grow, the scan line sweeps once, the pitch box pulses. */
+  .hero-scene .a { opacity: 0; }
+  .hero-scene .ln { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .hero-scene .bar { transform-box: fill-box; transform-origin: left; transform: scaleX(0); }
+  .hero-scene .scan { opacity: 0; }
+  .hero-scene.run .a { animation: hs-pop 0.4s ease-out var(--d) both; }
+  .hero-scene.run .ln { animation: hs-draw 0.55s ease-out var(--d) both; }
+  .hero-scene.run .bar { animation: hs-grow 0.7s ease-out var(--d) both; }
+  .hero-scene.run .scan { animation: hs-scan 1.4s ease-in-out 0.1s both; }
+  .hero-scene.run .pulse { animation: hs-pulse 1.6s ease-in-out var(--d) infinite; }
+  @keyframes hs-pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @keyframes hs-draw { to { stroke-dashoffset: 0; } }
+  @keyframes hs-grow { to { transform: scaleX(1); } }
+  @keyframes hs-scan { 0% { opacity: 0; transform: translateX(0); } 10%, 90% { opacity: 1; } 100% { opacity: 0; transform: translateX(600px); } }
+  @keyframes hs-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* Reduced motion: show the finished frame. */
+  @media (prefers-reduced-motion: reduce) {
+    .hero-scene.run .a, .hero-scene.run .ln, .hero-scene.run .bar, .hero-scene.run .pulse { animation: none; opacity: 1; stroke-dashoffset: 0; transform: none; }
+    .hero-scene.run .scan { animation: none; }
+    .hero-scene .replay { display: none; }
+  }
+</style>
