@@ -1,0 +1,2380 @@
+{
+  "game": {
+    "name": "Game 7 of the 2025 World Series",
+    "date": "2025-11-01",
+    "away": "LAD",
+    "home": "TOR"
+  },
+  "names": {
+    "FF": "Four-seam",
+    "SI": "Sinker",
+    "SL": "Slider",
+    "CH": "Changeup",
+    "FC": "Cutter",
+    "CU": "Curveball",
+    "FS": "Splitter",
+    "KC": "Knuckle curve",
+    "SV": "Slurve",
+    "OTHER": "Other"
+  },
+  "predictors": [
+    {
+      "id": "transformer",
+      "name": "Transformer",
+      "kind": "transformer"
+    },
+    {
+      "id": "xgb",
+      "name": "XGBoost",
+      "kind": "xgb"
+    },
+    {
+      "id": "logreg",
+      "name": "Logistic regression",
+      "kind": "logreg"
+    },
+    {
+      "id": "baseline_league",
+      "name": "League-wide mix",
+      "kind": "baseline"
+    },
+    {
+      "id": "baseline_pitcher_career",
+      "name": "Pitcher's career mix",
+      "kind": "baseline"
+    },
+    {
+      "id": "baseline_pitcher_last200",
+      "name": "Pitcher's last 200 pitches",
+      "kind": "baseline"
+    },
+    {
+      "id": "baseline_pitcher_vs_hand",
+      "name": "Pitcher's mix vs this hand",
+      "kind": "baseline"
+    },
+    {
+      "id": "baseline_pitcher_count",
+      "name": "Pitcher's mix in this count",
+      "kind": "baseline"
+    }
+  ],
+  "rounds": [
+    {
+      "pitcher": "Max Scherzer",
+      "batter": "Shohei Ohtani",
+      "bats": "L",
+      "inning": 1,
+      "half": "Top",
+      "balls": 1,
+      "strikes": 0,
+      "outs": 0,
+      "score": {
+        "away": 0,
+        "home": 0
+      },
+      "bases": [
+        0,
+        0,
+        0
+      ],
+      "zone": {
+        "top": 3.51,
+        "bottom": 1.613
+      },
+      "pitch": 2,
+      "history": [
+        {
+          "n": 1,
+          "type": "FC",
+          "x": 0.249,
+          "z": 4.547
+        }
+      ],
+      "actual": "FF",
+      "x": -1.228,
+      "z": 2.453,
+      "outcome": "Ball",
+      "clip": {
+        "mp4": "https://sporty-clips.mlb.com/ZU40SzZfVjBZQUhRPT1fQXdGUVhRQUdBQUlBWGxOUlh3QUhBZ1plQUZnQ1ZGY0FVUU1HVkFJR0J3Y0VBVlJV.mp4",
+        "embed": "",
+        "mlb": "https://baseballsavant.mlb.com/sporty-videos?playId=5019d2f0-f1c9-3308-9776-cf3d1364a1f2"
+      },
+      "predictions": {
+        "transformer": {
+          "FF": 0.4226,
+          "SI": 0.0015,
+          "SL": 0.0321,
+          "CH": 0.1418,
+          "FC": 0.292,
+          "CU": 0.1077,
+          "FS": 0.0015,
+          "KC": 0.0004,
+          "SV": 0.0001,
+          "OTHER": 0.0
+        },
+        "xgb": {
+          "FF": 0.8033,
+          "SI": 0.0002,
+          "SL": 0.0039,
+          "CH": 0.0435,
+          "FC": 0.0906,
+          "CU": 0.0585,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "logreg": {
+          "FF": 0.559,
+          "SI": 0.0,
+          "SL": 0.0345,
+          "CH": 0.1318,
+          "FC": 0.1411,
+          "CU": 0.1335,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_league": {
+          "FF": 0.3474,
+          "SI": 0.1746,
+          "SL": 0.181,
+          "CH": 0.1067,
+          "FC": 0.0664,
+          "CU": 0.0769,
+          "FS": 0.0171,
+          "KC": 0.025,
+          "SV": 0.0032,
+          "OTHER": 0.0017
+        },
+        "baseline_pitcher_career": {
+          "FF": 0.4879,
+          "SI": 0.0001,
+          "SL": 0.2019,
+          "CH": 0.1416,
+          "FC": 0.0742,
+          "CU": 0.0942,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_last200": {
+          "FF": 0.4989,
+          "SI": 0.0,
+          "SL": 0.2093,
+          "CH": 0.1174,
+          "FC": 0.0477,
+          "CU": 0.1267,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_vs_hand": {
+          "FF": 0.5005,
+          "SI": 0.0,
+          "SL": 0.0341,
+          "CH": 0.1884,
+          "FC": 0.1335,
+          "CU": 0.1435,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_count": {
+          "FF": 0.5113,
+          "SI": 0.0,
+          "SL": 0.1831,
+          "CH": 0.1345,
+          "FC": 0.072,
+          "CU": 0.0992,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        }
+      }
+    },
+    {
+      "pitcher": "Max Scherzer",
+      "batter": "Shohei Ohtani",
+      "bats": "L",
+      "inning": 1,
+      "half": "Top",
+      "balls": 2,
+      "strikes": 1,
+      "outs": 0,
+      "score": {
+        "away": 0,
+        "home": 0
+      },
+      "bases": [
+        0,
+        0,
+        0
+      ],
+      "zone": {
+        "top": 3.52,
+        "bottom": 1.64
+      },
+      "pitch": 4,
+      "history": [
+        {
+          "n": 1,
+          "type": "FC",
+          "x": 0.249,
+          "z": 4.547
+        },
+        {
+          "n": 2,
+          "type": "FF",
+          "x": -1.228,
+          "z": 2.453
+        },
+        {
+          "n": 3,
+          "type": "FC",
+          "x": 0.511,
+          "z": 2.237
+        }
+      ],
+      "actual": "CH",
+      "x": 0.277,
+      "z": 1.421,
+      "outcome": "Single",
+      "clip": {
+        "mp4": "https://sporty-clips.mlb.com/ZU40SzZfVjBZQUhRPT1fQTFBRkIxTUFCQVlBWEZFSFZnQUhVMVZUQUZnTkFGSUFBbEVOVlF0WFZ3Y0dWZ05V.mp4",
+        "embed": "",
+        "mlb": "https://baseballsavant.mlb.com/sporty-videos?playId=5adc74b4-d350-3bc5-98c3-048e8bf4cf12"
+      },
+      "predictions": {
+        "transformer": {
+          "FF": 0.3547,
+          "SI": 0.002,
+          "SL": 0.0643,
+          "CH": 0.2672,
+          "FC": 0.1716,
+          "CU": 0.1374,
+          "FS": 0.0018,
+          "KC": 0.0006,
+          "SV": 0.0003,
+          "OTHER": 0.0001
+        },
+        "xgb": {
+          "FF": 0.5734,
+          "SI": 0.0003,
+          "SL": 0.0095,
+          "CH": 0.1687,
+          "FC": 0.1451,
+          "CU": 0.103,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "logreg": {
+          "FF": 0.5652,
+          "SI": 0.0,
+          "SL": 0.0237,
+          "CH": 0.1609,
+          "FC": 0.1439,
+          "CU": 0.1063,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_league": {
+          "FF": 0.3474,
+          "SI": 0.1746,
+          "SL": 0.181,
+          "CH": 0.1067,
+          "FC": 0.0664,
+          "CU": 0.0769,
+          "FS": 0.0171,
+          "KC": 0.025,
+          "SV": 0.0032,
+          "OTHER": 0.0017
+        },
+        "baseline_pitcher_career": {
+          "FF": 0.4879,
+          "SI": 0.0001,
+          "SL": 0.2019,
+          "CH": 0.1416,
+          "FC": 0.0742,
+          "CU": 0.0942,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_last200": {
+          "FF": 0.4989,
+          "SI": 0.0,
+          "SL": 0.2047,
+          "CH": 0.1174,
+          "FC": 0.0522,
+          "CU": 0.1267,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_vs_hand": {
+          "FF": 0.5005,
+          "SI": 0.0,
+          "SL": 0.0341,
+          "CH": 0.1884,
+          "FC": 0.1336,
+          "CU": 0.1435,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_count": {
+          "FF": 0.5421,
+          "SI": 0.0,
+          "SL": 0.1526,
+          "CH": 0.1577,
+          "FC": 0.0736,
+          "CU": 0.074,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        }
+      }
+    },
+    {
+      "pitcher": "Max Scherzer",
+      "batter": "Will Smith",
+      "bats": "R",
+      "inning": 1,
+      "half": "Top",
+      "balls": 0,
+      "strikes": 2,
+      "outs": 0,
+      "score": {
+        "away": 0,
+        "home": 0
+      },
+      "bases": [
+        1,
+        0,
+        0
+      ],
+      "zone": {
+        "top": 3.4,
+        "bottom": 1.6
+      },
+      "pitch": 3,
+      "history": [
+        {
+          "n": 1,
+          "type": "FF",
+          "x": 0.537,
+          "z": 2.894
+        },
+        {
+          "n": 2,
+          "type": "CU",
+          "x": -0.277,
+          "z": 2.534
+        }
+      ],
+      "actual": "SL",
+      "x": 0.736,
+      "z": 1.231,
+      "outcome": "Groundout",
+      "clip": {
+        "mp4": "https://sporty-clips.mlb.com/ZU40SzZfVjBZQUhRPT1fQmdNSFV3RUJVZ0lBQVFCUVVnQUhVZ0JlQUFNTlZ3VUFBRndCQ1FKUUFnUUJBQXRm.mp4",
+        "embed": "",
+        "mlb": "https://baseballsavant.mlb.com/sporty-videos?playId=02f7e540-9bb4-3c68-b84d-29491e37d099"
+      },
+      "predictions": {
+        "transformer": {
+          "FF": 0.3851,
+          "SI": 0.0056,
+          "SL": 0.4611,
+          "CH": 0.0548,
+          "FC": 0.0034,
+          "CU": 0.0887,
+          "FS": 0.0009,
+          "KC": 0.0002,
+          "SV": 0.0002,
+          "OTHER": 0.0001
+        },
+        "xgb": {
+          "FF": 0.3932,
+          "SI": 0.0004,
+          "SL": 0.4087,
+          "CH": 0.1047,
+          "FC": 0.0389,
+          "CU": 0.0542,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "logreg": {
+          "FF": 0.4107,
+          "SI": 0.0,
+          "SL": 0.3878,
+          "CH": 0.1379,
+          "FC": 0.0193,
+          "CU": 0.0443,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_league": {
+          "FF": 0.3474,
+          "SI": 0.1746,
+          "SL": 0.181,
+          "CH": 0.1067,
+          "FC": 0.0664,
+          "CU": 0.0769,
+          "FS": 0.0171,
+          "KC": 0.025,
+          "SV": 0.0032,
+          "OTHER": 0.0017
+        },
+        "baseline_pitcher_career": {
+          "FF": 0.4879,
+          "SI": 0.0001,
+          "SL": 0.2018,
+          "CH": 0.1416,
+          "FC": 0.0742,
+          "CU": 0.0943,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_last200": {
+          "FF": 0.4989,
+          "SI": 0.0,
+          "SL": 0.2047,
+          "CH": 0.1174,
+          "FC": 0.0522,
+          "CU": 0.1268,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_vs_hand": {
+          "FF": 0.4746,
+          "SI": 0.0,
+          "SL": 0.3827,
+          "CH": 0.0912,
+          "FC": 0.0103,
+          "CU": 0.0412,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_count": {
+          "FF": 0.359,
+          "SI": 0.0,
+          "SL": 0.2611,
+          "CH": 0.2235,
+          "FC": 0.09,
+          "CU": 0.0664,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        }
+      }
+    },
+    {
+      "pitcher": "Max Scherzer",
+      "batter": "Max Muncy",
+      "bats": "L",
+      "inning": 2,
+      "half": "Top",
+      "balls": 2,
+      "strikes": 1,
+      "outs": 0,
+      "score": {
+        "away": 0,
+        "home": 0
+      },
+      "bases": [
+        0,
+        0,
+        0
+      ],
+      "zone": {
+        "top": 3.156,
+        "bottom": 1.517
+      },
+      "pitch": 4,
+      "history": [
+        {
+          "n": 1,
+          "type": "CU",
+          "x": 0.568,
+          "z": 2.346
+        },
+        {
+          "n": 2,
+          "type": "FC",
+          "x": 0.074,
+          "z": 3.397
+        },
+        {
+          "n": 3,
+          "type": "FF",
+          "x": -0.318,
+          "z": 1.475
+        }
+      ],
+      "actual": "CU",
+      "x": 0.489,
+      "z": 2.258,
+      "outcome": "Foul",
+      "clip": {
+        "mp4": "https://sporty-clips.mlb.com/ZU40SzZfVjBZQUhRPT1fRHdaVUFBWUNVUVVBQ1ZjTFZRQUhBd05XQUZnQldsa0FDd1pUVmxJSEJGRUFWbFlB.mp4",
+        "embed": "",
+        "mlb": "https://baseballsavant.mlb.com/sporty-videos?playId=975db677-1593-3250-9498-9cffa25befdf"
+      },
+      "predictions": {
+        "transformer": {
+          "FF": 0.2155,
+          "SI": 0.0009,
+          "SL": 0.0601,
+          "CH": 0.2125,
+          "FC": 0.237,
+          "CU": 0.2717,
+          "FS": 0.0012,
+          "KC": 0.0007,
+          "SV": 0.0004,
+          "OTHER": 0.0001
+        },
+        "xgb": {
+          "FF": 0.3367,
+          "SI": 0.0002,
+          "SL": 0.0104,
+          "CH": 0.2035,
+          "FC": 0.1665,
+          "CU": 0.2827,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "logreg": {
+          "FF": 0.4461,
+          "SI": 0.0,
+          "SL": 0.0352,
+          "CH": 0.1725,
+          "FC": 0.1523,
+          "CU": 0.1939,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_league": {
+          "FF": 0.3474,
+          "SI": 0.1746,
+          "SL": 0.181,
+          "CH": 0.1067,
+          "FC": 0.0664,
+          "CU": 0.0769,
+          "FS": 0.0171,
+          "KC": 0.025,
+          "SV": 0.0032,
+          "OTHER": 0.0017
+        },
+        "baseline_pitcher_career": {
+          "FF": 0.4879,
+          "SI": 0.0001,
+          "SL": 0.2019,
+          "CH": 0.1416,
+          "FC": 0.0743,
+          "CU": 0.0943,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_last200": {
+          "FF": 0.4898,
+          "SI": 0.0,
+          "SL": 0.2093,
+          "CH": 0.1174,
+          "FC": 0.0568,
+          "CU": 0.1268,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_vs_hand": {
+          "FF": 0.5004,
+          "SI": 0.0,
+          "SL": 0.0341,
+          "CH": 0.1884,
+          "FC": 0.1336,
+          "CU": 0.1435,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_count": {
+          "FF": 0.5416,
+          "SI": 0.0,
+          "SL": 0.1525,
+          "CH": 0.1584,
+          "FC": 0.0736,
+          "CU": 0.0739,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        }
+      }
+    },
+    {
+      "pitcher": "Max Scherzer",
+      "batter": "Enrique Hern\u00e1ndez",
+      "bats": "R",
+      "inning": 3,
+      "half": "Top",
+      "balls": 1,
+      "strikes": 1,
+      "outs": 0,
+      "score": {
+        "away": 0,
+        "home": 0
+      },
+      "bases": [
+        0,
+        0,
+        0
+      ],
+      "zone": {
+        "top": 3.468,
+        "bottom": 1.729
+      },
+      "pitch": 3,
+      "history": [
+        {
+          "n": 1,
+          "type": "FF",
+          "x": -0.063,
+          "z": 1.855
+        },
+        {
+          "n": 2,
+          "type": "FF",
+          "x": 0.676,
+          "z": 1.569
+        }
+      ],
+      "actual": "CU",
+      "x": -0.024,
+      "z": 3.066,
+      "outcome": "Flyout",
+      "clip": {
+        "mp4": "https://sporty-clips.mlb.com/ZU40SzZfVjBZQUhRPT1fRGxBRlVnY01WMU1BQVZVTFZ3QUhVdzhDQUZsV1YxRUFWMUlHQkFJQkNGSmRWZ05S.mp4",
+        "embed": "",
+        "mlb": "https://baseballsavant.mlb.com/sporty-videos?playId=8ad6c81a-9791-3b9d-8c40-e734149a8f17"
+      },
+      "predictions": {
+        "transformer": {
+          "FF": 0.3722,
+          "SI": 0.0038,
+          "SL": 0.4377,
+          "CH": 0.0334,
+          "FC": 0.0027,
+          "CU": 0.1487,
+          "FS": 0.001,
+          "KC": 0.0002,
+          "SV": 0.0002,
+          "OTHER": 0.0
+        },
+        "xgb": {
+          "FF": 0.4209,
+          "SI": 0.0003,
+          "SL": 0.4108,
+          "CH": 0.0576,
+          "FC": 0.0337,
+          "CU": 0.0767,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "logreg": {
+          "FF": 0.5015,
+          "SI": 0.0,
+          "SL": 0.3145,
+          "CH": 0.0892,
+          "FC": 0.0166,
+          "CU": 0.0782,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_league": {
+          "FF": 0.3474,
+          "SI": 0.1746,
+          "SL": 0.181,
+          "CH": 0.1067,
+          "FC": 0.0664,
+          "CU": 0.0769,
+          "FS": 0.0171,
+          "KC": 0.025,
+          "SV": 0.0032,
+          "OTHER": 0.0017
+        },
+        "baseline_pitcher_career": {
+          "FF": 0.4879,
+          "SI": 0.0001,
+          "SL": 0.2018,
+          "CH": 0.1415,
+          "FC": 0.0742,
+          "CU": 0.0944,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_last200": {
+          "FF": 0.4898,
+          "SI": 0.0,
+          "SL": 0.2093,
+          "CH": 0.1129,
+          "FC": 0.0567,
+          "CU": 0.1313,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_vs_hand": {
+          "FF": 0.4747,
+          "SI": 0.0,
+          "SL": 0.3827,
+          "CH": 0.0911,
+          "FC": 0.0103,
+          "CU": 0.0413,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_count": {
+          "FF": 0.5314,
+          "SI": 0.0,
+          "SL": 0.1761,
+          "CH": 0.137,
+          "FC": 0.0735,
+          "CU": 0.082,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        }
+      }
+    },
+    {
+      "pitcher": "Max Scherzer",
+      "batter": "Enrique Hern\u00e1ndez",
+      "bats": "R",
+      "inning": 5,
+      "half": "Top",
+      "balls": 0,
+      "strikes": 2,
+      "outs": 0,
+      "score": {
+        "away": 1,
+        "home": 3
+      },
+      "bases": [
+        0,
+        0,
+        0
+      ],
+      "zone": {
+        "top": 3.44,
+        "bottom": 1.68
+      },
+      "pitch": 3,
+      "history": [
+        {
+          "n": 1,
+          "type": "SL",
+          "x": 0.129,
+          "z": 1.391
+        },
+        {
+          "n": 2,
+          "type": "SL",
+          "x": 0.151,
+          "z": 1.658
+        }
+      ],
+      "actual": "SL",
+      "x": 1.784,
+      "z": 0.932,
+      "outcome": "Ball",
+      "clip": {
+        "mp4": "https://sporty-clips.mlb.com/ZU40SzZfVjBZQUhRPT1fQlZCWFVRRldCQU1BRFZkVFh3QUhCRmNEQUFBRkJRY0FVRmNDVVFJSEFnWlFWUUlB.mp4",
+        "embed": "",
+        "mlb": "https://baseballsavant.mlb.com/sporty-videos?playId=3a65ebb1-55a9-35ae-a0ff-b27a12355e0f"
+      },
+      "predictions": {
+        "transformer": {
+          "FF": 0.2463,
+          "SI": 0.0011,
+          "SL": 0.589,
+          "CH": 0.0715,
+          "FC": 0.0016,
+          "CU": 0.0895,
+          "FS": 0.0006,
+          "KC": 0.0001,
+          "SV": 0.0002,
+          "OTHER": 0.0001
+        },
+        "xgb": {
+          "FF": 0.2949,
+          "SI": 0.0001,
+          "SL": 0.5074,
+          "CH": 0.1337,
+          "FC": 0.0089,
+          "CU": 0.055,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "logreg": {
+          "FF": 0.3515,
+          "SI": 0.0,
+          "SL": 0.4433,
+          "CH": 0.1322,
+          "FC": 0.0077,
+          "CU": 0.0653,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_league": {
+          "FF": 0.3474,
+          "SI": 0.1746,
+          "SL": 0.181,
+          "CH": 0.1067,
+          "FC": 0.0664,
+          "CU": 0.0769,
+          "FS": 0.0171,
+          "KC": 0.025,
+          "SV": 0.0032,
+          "OTHER": 0.0017
+        },
+        "baseline_pitcher_career": {
+          "FF": 0.4877,
+          "SI": 0.0001,
+          "SL": 0.2019,
+          "CH": 0.1416,
+          "FC": 0.0742,
+          "CU": 0.0944,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_last200": {
+          "FF": 0.4716,
+          "SI": 0.0,
+          "SL": 0.2047,
+          "CH": 0.1265,
+          "FC": 0.0567,
+          "CU": 0.1404,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_vs_hand": {
+          "FF": 0.4746,
+          "SI": 0.0,
+          "SL": 0.3827,
+          "CH": 0.0911,
+          "FC": 0.0103,
+          "CU": 0.0414,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_count": {
+          "FF": 0.3587,
+          "SI": 0.0,
+          "SL": 0.2618,
+          "CH": 0.2233,
+          "FC": 0.0899,
+          "CU": 0.0663,
+          "FS": 0.0,
+          "KC": 0.0,
+          "SV": 0.0,
+          "OTHER": 0.0
+        }
+      }
+    },
+    {
+      "pitcher": "Shane Bieber",
+      "batter": "Miguel Rojas",
+      "bats": "R",
+      "inning": 11,
+      "half": "Top",
+      "balls": 0,
+      "strikes": 0,
+      "outs": 0,
+      "score": {
+        "away": 4,
+        "home": 4
+      },
+      "bases": [
+        0,
+        0,
+        0
+      ],
+      "zone": {
+        "top": 3.338,
+        "bottom": 1.616
+      },
+      "pitch": 1,
+      "history": [],
+      "actual": "FF",
+      "x": 1.002,
+      "z": 1.925,
+      "outcome": "Called Strike",
+      "clip": {
+        "mp4": "https://sporty-clips.mlb.com/ZU40SzZfVjBZQUhRPT1fVWxjRVUxQUdWd3NBV1ZJRVZBQUhCMVJlQUFBREFGVUFBZ1lNVlFvREFnRUVDUUpW.mp4",
+        "embed": "",
+        "mlb": "https://baseballsavant.mlb.com/sporty-videos?playId=dfe74219-a062-36b8-a6c4-0c9e9632a903"
+      },
+      "predictions": {
+        "transformer": {
+          "FF": 0.4451,
+          "SI": 0.0015,
+          "SL": 0.1694,
+          "CH": 0.0104,
+          "FC": 0.2672,
+          "CU": 0.0021,
+          "FS": 0.0003,
+          "KC": 0.1041,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "xgb": {
+          "FF": 0.387,
+          "SI": 0.0011,
+          "SL": 0.3204,
+          "CH": 0.0068,
+          "FC": 0.2186,
+          "CU": 0.0001,
+          "FS": 0.0,
+          "KC": 0.0661,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "logreg": {
+          "FF": 0.5024,
+          "SI": 0.0,
+          "SL": 0.294,
+          "CH": 0.0153,
+          "FC": 0.1402,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.0481,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_league": {
+          "FF": 0.3474,
+          "SI": 0.1746,
+          "SL": 0.181,
+          "CH": 0.1067,
+          "FC": 0.0664,
+          "CU": 0.0769,
+          "FS": 0.0171,
+          "KC": 0.025,
+          "SV": 0.0032,
+          "OTHER": 0.0017
+        },
+        "baseline_pitcher_career": {
+          "FF": 0.4046,
+          "SI": 0.0002,
+          "SL": 0.2392,
+          "CH": 0.0552,
+          "FC": 0.103,
+          "CU": 0.0001,
+          "FS": 0.0,
+          "KC": 0.1976,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_last200": {
+          "FF": 0.255,
+          "SI": 0.0,
+          "SL": 0.2536,
+          "CH": 0.1823,
+          "FC": 0.1548,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1543,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_vs_hand": {
+          "FF": 0.4047,
+          "SI": 0.0,
+          "SL": 0.3847,
+          "CH": 0.0122,
+          "FC": 0.0921,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1063,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_count": {
+          "FF": 0.4666,
+          "SI": 0.0,
+          "SL": 0.1979,
+          "CH": 0.0631,
+          "FC": 0.1214,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1509,
+          "SV": 0.0,
+          "OTHER": 0.0
+        }
+      }
+    },
+    {
+      "pitcher": "Shane Bieber",
+      "batter": "Miguel Rojas",
+      "bats": "R",
+      "inning": 11,
+      "half": "Top",
+      "balls": 0,
+      "strikes": 1,
+      "outs": 0,
+      "score": {
+        "away": 4,
+        "home": 4
+      },
+      "bases": [
+        0,
+        0,
+        0
+      ],
+      "zone": {
+        "top": 3.31,
+        "bottom": 1.61
+      },
+      "pitch": 2,
+      "history": [
+        {
+          "n": 1,
+          "type": "FF",
+          "x": 1.002,
+          "z": 1.925
+        }
+      ],
+      "actual": "SL",
+      "x": 1.195,
+      "z": 1.429,
+      "outcome": "Groundout",
+      "clip": {
+        "mp4": "https://sporty-clips.mlb.com/ZU40SzZfVjBZQUhRPT1fVkFsWFhRQUJBQUFBWFFCV1VnQUhDVmRmQUZoUVVGSUFVRklEQWdSV1ZBcFRBQU1B.mp4",
+        "embed": "",
+        "mlb": "https://baseballsavant.mlb.com/sporty-videos?playId=b869d5f2-ebd4-38a9-9e33-b7627ce9601f"
+      },
+      "predictions": {
+        "transformer": {
+          "FF": 0.347,
+          "SI": 0.0028,
+          "SL": 0.2874,
+          "CH": 0.0489,
+          "FC": 0.1468,
+          "CU": 0.0024,
+          "FS": 0.0003,
+          "KC": 0.1643,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "xgb": {
+          "FF": 0.2733,
+          "SI": 0.0004,
+          "SL": 0.4116,
+          "CH": 0.0207,
+          "FC": 0.1919,
+          "CU": 0.0001,
+          "FS": 0.0,
+          "KC": 0.102,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "logreg": {
+          "FF": 0.3153,
+          "SI": 0.0,
+          "SL": 0.3923,
+          "CH": 0.0328,
+          "FC": 0.1582,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1015,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_league": {
+          "FF": 0.3474,
+          "SI": 0.1746,
+          "SL": 0.181,
+          "CH": 0.1067,
+          "FC": 0.0664,
+          "CU": 0.0769,
+          "FS": 0.0171,
+          "KC": 0.025,
+          "SV": 0.0032,
+          "OTHER": 0.0017
+        },
+        "baseline_pitcher_career": {
+          "FF": 0.4046,
+          "SI": 0.0002,
+          "SL": 0.2392,
+          "CH": 0.0552,
+          "FC": 0.103,
+          "CU": 0.0001,
+          "FS": 0.0,
+          "KC": 0.1976,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_last200": {
+          "FF": 0.2595,
+          "SI": 0.0,
+          "SL": 0.249,
+          "CH": 0.1823,
+          "FC": 0.1548,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1543,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_vs_hand": {
+          "FF": 0.4048,
+          "SI": 0.0,
+          "SL": 0.3847,
+          "CH": 0.0122,
+          "FC": 0.0921,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1063,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_count": {
+          "FF": 0.3632,
+          "SI": 0.0,
+          "SL": 0.2472,
+          "CH": 0.0657,
+          "FC": 0.11,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.2139,
+          "SV": 0.0,
+          "OTHER": 0.0
+        }
+      }
+    },
+    {
+      "pitcher": "Shane Bieber",
+      "batter": "Shohei Ohtani",
+      "bats": "L",
+      "inning": 11,
+      "half": "Top",
+      "balls": 0,
+      "strikes": 0,
+      "outs": 1,
+      "score": {
+        "away": 4,
+        "home": 4
+      },
+      "bases": [
+        0,
+        0,
+        0
+      ],
+      "zone": {
+        "top": 3.52,
+        "bottom": 1.64
+      },
+      "pitch": 1,
+      "history": [],
+      "actual": "FC",
+      "x": 1.28,
+      "z": 2.694,
+      "outcome": "Groundout",
+      "clip": {
+        "mp4": "https://sporty-clips.mlb.com/ZU40SzZfVjBZQUhRPT1fRDFKWFhRQUVVUU1BQ1ZZS0FnQUhBUUJUQUZrQ1UxWUFDMXdEQlFNRUFBY0JDVlJR.mp4",
+        "embed": "",
+        "mlb": "https://baseballsavant.mlb.com/sporty-videos?playId=9c69d071-148d-3065-8707-99650114d9f6"
+      },
+      "predictions": {
+        "transformer": {
+          "FF": 0.1997,
+          "SI": 0.0012,
+          "SL": 0.044,
+          "CH": 0.2636,
+          "FC": 0.2819,
+          "CU": 0.0031,
+          "FS": 0.0007,
+          "KC": 0.2057,
+          "SV": 0.0,
+          "OTHER": 0.0001
+        },
+        "xgb": {
+          "FF": 0.2623,
+          "SI": 0.0009,
+          "SL": 0.0658,
+          "CH": 0.2588,
+          "FC": 0.2535,
+          "CU": 0.0001,
+          "FS": 0.0,
+          "KC": 0.1586,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "logreg": {
+          "FF": 0.3496,
+          "SI": 0.0,
+          "SL": 0.108,
+          "CH": 0.2878,
+          "FC": 0.1582,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.0964,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_league": {
+          "FF": 0.3474,
+          "SI": 0.1746,
+          "SL": 0.181,
+          "CH": 0.1067,
+          "FC": 0.0664,
+          "CU": 0.0769,
+          "FS": 0.0171,
+          "KC": 0.025,
+          "SV": 0.0032,
+          "OTHER": 0.0017
+        },
+        "baseline_pitcher_career": {
+          "FF": 0.4046,
+          "SI": 0.0002,
+          "SL": 0.2392,
+          "CH": 0.0552,
+          "FC": 0.103,
+          "CU": 0.0001,
+          "FS": 0.0,
+          "KC": 0.1976,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_last200": {
+          "FF": 0.255,
+          "SI": 0.0,
+          "SL": 0.2536,
+          "CH": 0.1823,
+          "FC": 0.1548,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1543,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_vs_hand": {
+          "FF": 0.4046,
+          "SI": 0.0,
+          "SL": 0.0905,
+          "CH": 0.0991,
+          "FC": 0.1142,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.2916,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_count": {
+          "FF": 0.4667,
+          "SI": 0.0,
+          "SL": 0.1978,
+          "CH": 0.0631,
+          "FC": 0.1214,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1509,
+          "SV": 0.0,
+          "OTHER": 0.0
+        }
+      }
+    },
+    {
+      "pitcher": "Shane Bieber",
+      "batter": "Will Smith",
+      "bats": "R",
+      "inning": 11,
+      "half": "Top",
+      "balls": 0,
+      "strikes": 0,
+      "outs": 2,
+      "score": {
+        "away": 4,
+        "home": 4
+      },
+      "bases": [
+        0,
+        0,
+        0
+      ],
+      "zone": {
+        "top": 3.4,
+        "bottom": 1.595
+      },
+      "pitch": 1,
+      "history": [],
+      "actual": "SL",
+      "x": 1.135,
+      "z": 0.57,
+      "outcome": "Ball",
+      "clip": {
+        "mp4": "https://sporty-clips.mlb.com/ZU40SzZfVjBZQUhRPT1fQTFOUlVBVUVWUUFBREZJQVZRQUhBZ2NGQUFCUUFWa0FVMTBDQWdBTkFGSUFVd3RW.mp4",
+        "embed": "",
+        "mlb": "https://baseballsavant.mlb.com/sporty-videos?playId=5b04a032-4023-331c-aeb8-a872381aec93"
+      },
+      "predictions": {
+        "transformer": {
+          "FF": 0.3811,
+          "SI": 0.002,
+          "SL": 0.2589,
+          "CH": 0.0106,
+          "FC": 0.1665,
+          "CU": 0.0022,
+          "FS": 0.0006,
+          "KC": 0.1781,
+          "SV": 0.0001,
+          "OTHER": 0.0001
+        },
+        "xgb": {
+          "FF": 0.38,
+          "SI": 0.0003,
+          "SL": 0.256,
+          "CH": 0.0075,
+          "FC": 0.295,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.0611,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "logreg": {
+          "FF": 0.4161,
+          "SI": 0.0,
+          "SL": 0.2992,
+          "CH": 0.0364,
+          "FC": 0.1589,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.0895,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_league": {
+          "FF": 0.3474,
+          "SI": 0.1746,
+          "SL": 0.181,
+          "CH": 0.1067,
+          "FC": 0.0664,
+          "CU": 0.0769,
+          "FS": 0.0171,
+          "KC": 0.025,
+          "SV": 0.0032,
+          "OTHER": 0.0017
+        },
+        "baseline_pitcher_career": {
+          "FF": 0.4045,
+          "SI": 0.0002,
+          "SL": 0.2392,
+          "CH": 0.0552,
+          "FC": 0.103,
+          "CU": 0.0001,
+          "FS": 0.0,
+          "KC": 0.1976,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_last200": {
+          "FF": 0.255,
+          "SI": 0.0,
+          "SL": 0.2536,
+          "CH": 0.1777,
+          "FC": 0.1594,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1543,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_vs_hand": {
+          "FF": 0.4047,
+          "SI": 0.0,
+          "SL": 0.3847,
+          "CH": 0.0122,
+          "FC": 0.0921,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1062,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_count": {
+          "FF": 0.4666,
+          "SI": 0.0,
+          "SL": 0.1978,
+          "CH": 0.0631,
+          "FC": 0.1216,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1509,
+          "SV": 0.0,
+          "OTHER": 0.0
+        }
+      }
+    },
+    {
+      "pitcher": "Shane Bieber",
+      "batter": "Will Smith",
+      "bats": "R",
+      "inning": 11,
+      "half": "Top",
+      "balls": 1,
+      "strikes": 0,
+      "outs": 2,
+      "score": {
+        "away": 4,
+        "home": 4
+      },
+      "bases": [
+        0,
+        0,
+        0
+      ],
+      "zone": {
+        "top": 3.4,
+        "bottom": 1.591
+      },
+      "pitch": 2,
+      "history": [
+        {
+          "n": 1,
+          "type": "SL",
+          "x": 1.135,
+          "z": 0.57
+        }
+      ],
+      "actual": "KC",
+      "x": 1.015,
+      "z": 0.972,
+      "outcome": "Ball",
+      "clip": {
+        "mp4": "https://sporty-clips.mlb.com/ZU40SzZfVjBZQUhRPT1fVlFkWlVsTUNVUVlBRDFzRlZnQUhBd0ZUQUFBTUFWRUFWMWNFQWdVQ0FsZGRWUVJS.mp4",
+        "embed": "",
+        "mlb": "https://baseballsavant.mlb.com/sporty-videos?playId=c6867674-7970-3275-a9b0-e212673d8e67"
+      },
+      "predictions": {
+        "transformer": {
+          "FF": 0.3352,
+          "SI": 0.0031,
+          "SL": 0.3609,
+          "CH": 0.021,
+          "FC": 0.1847,
+          "CU": 0.0026,
+          "FS": 0.0004,
+          "KC": 0.0919,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "xgb": {
+          "FF": 0.3533,
+          "SI": 0.0004,
+          "SL": 0.306,
+          "CH": 0.0147,
+          "FC": 0.2748,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.0508,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "logreg": {
+          "FF": 0.3603,
+          "SI": 0.0,
+          "SL": 0.3592,
+          "CH": 0.0546,
+          "FC": 0.185,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.041,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_league": {
+          "FF": 0.3474,
+          "SI": 0.1746,
+          "SL": 0.181,
+          "CH": 0.1067,
+          "FC": 0.0664,
+          "CU": 0.0769,
+          "FS": 0.0171,
+          "KC": 0.025,
+          "SV": 0.0032,
+          "OTHER": 0.0017
+        },
+        "baseline_pitcher_career": {
+          "FF": 0.4045,
+          "SI": 0.0002,
+          "SL": 0.2393,
+          "CH": 0.0552,
+          "FC": 0.103,
+          "CU": 0.0001,
+          "FS": 0.0,
+          "KC": 0.1976,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_last200": {
+          "FF": 0.255,
+          "SI": 0.0,
+          "SL": 0.2536,
+          "CH": 0.1777,
+          "FC": 0.1594,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1543,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_vs_hand": {
+          "FF": 0.4046,
+          "SI": 0.0,
+          "SL": 0.3848,
+          "CH": 0.0122,
+          "FC": 0.0921,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1062,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_count": {
+          "FF": 0.4144,
+          "SI": 0.0,
+          "SL": 0.2217,
+          "CH": 0.1012,
+          "FC": 0.1472,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1154,
+          "SV": 0.0,
+          "OTHER": 0.0
+        }
+      }
+    },
+    {
+      "pitcher": "Shane Bieber",
+      "batter": "Will Smith",
+      "bats": "R",
+      "inning": 11,
+      "half": "Top",
+      "balls": 2,
+      "strikes": 0,
+      "outs": 2,
+      "score": {
+        "away": 4,
+        "home": 4
+      },
+      "bases": [
+        0,
+        0,
+        0
+      ],
+      "zone": {
+        "top": 3.4,
+        "bottom": 1.6
+      },
+      "pitch": 3,
+      "history": [
+        {
+          "n": 1,
+          "type": "SL",
+          "x": 1.135,
+          "z": 0.57
+        },
+        {
+          "n": 2,
+          "type": "KC",
+          "x": 1.015,
+          "z": 0.972
+        }
+      ],
+      "actual": "SL",
+      "x": 0.09,
+      "z": 2.688,
+      "outcome": "Home Run",
+      "clip": {
+        "mp4": "https://sporty-clips.mlb.com/ZU40SzZfVjBZQUhRPT1fVkZKWEFGQlNYZ0lBQVZjRlZBQUhBd0ZWQUZrTVd3Y0FCVllEVkZBQkNGWmNWbFpY.mp4",
+        "embed": "",
+        "mlb": "https://baseballsavant.mlb.com/sporty-videos?playId=bc6d4f80-9572-3273-898f-736dc49e9fd1"
+      },
+      "predictions": {
+        "transformer": {
+          "FF": 0.5382,
+          "SI": 0.0047,
+          "SL": 0.1241,
+          "CH": 0.0096,
+          "FC": 0.2686,
+          "CU": 0.0022,
+          "FS": 0.0006,
+          "KC": 0.0518,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "xgb": {
+          "FF": 0.3344,
+          "SI": 0.0003,
+          "SL": 0.2414,
+          "CH": 0.0104,
+          "FC": 0.3648,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.0487,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "logreg": {
+          "FF": 0.4352,
+          "SI": 0.0,
+          "SL": 0.2509,
+          "CH": 0.0319,
+          "FC": 0.2298,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.0522,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_league": {
+          "FF": 0.3474,
+          "SI": 0.1746,
+          "SL": 0.181,
+          "CH": 0.1067,
+          "FC": 0.0664,
+          "CU": 0.0769,
+          "FS": 0.0171,
+          "KC": 0.025,
+          "SV": 0.0032,
+          "OTHER": 0.0017
+        },
+        "baseline_pitcher_career": {
+          "FF": 0.4045,
+          "SI": 0.0002,
+          "SL": 0.2392,
+          "CH": 0.0552,
+          "FC": 0.103,
+          "CU": 0.0001,
+          "FS": 0.0,
+          "KC": 0.1976,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_last200": {
+          "FF": 0.255,
+          "SI": 0.0,
+          "SL": 0.2536,
+          "CH": 0.1732,
+          "FC": 0.1594,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1589,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_vs_hand": {
+          "FF": 0.4046,
+          "SI": 0.0,
+          "SL": 0.3848,
+          "CH": 0.0122,
+          "FC": 0.0921,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1064,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_count": {
+          "FF": 0.4707,
+          "SI": 0.0,
+          "SL": 0.1877,
+          "CH": 0.0484,
+          "FC": 0.2036,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.0896,
+          "SV": 0.0,
+          "OTHER": 0.0
+        }
+      }
+    },
+    {
+      "pitcher": "Shane Bieber",
+      "batter": "Freddie Freeman",
+      "bats": "L",
+      "inning": 11,
+      "half": "Top",
+      "balls": 0,
+      "strikes": 0,
+      "outs": 2,
+      "score": {
+        "away": 5,
+        "home": 4
+      },
+      "bases": [
+        0,
+        0,
+        0
+      ],
+      "zone": {
+        "top": 3.69,
+        "bottom": 1.873
+      },
+      "pitch": 1,
+      "history": [],
+      "actual": "FC",
+      "x": 1.098,
+      "z": 1.676,
+      "outcome": "Ball",
+      "clip": {
+        "mp4": "https://sporty-clips.mlb.com/ZU40SzZfVjBZQUhRPT1fQkFJQUFsd0NBRkVBV1FRRVZnQUhBdzVlQUZrR1VWUUFDMUVNQmdVR0NRdGNCMUZm.mp4",
+        "embed": "",
+        "mlb": "https://baseballsavant.mlb.com/sporty-videos?playId=23af86fc-af60-3288-8325-9496638897c9"
+      },
+      "predictions": {
+        "transformer": {
+          "FF": 0.2766,
+          "SI": 0.0021,
+          "SL": 0.0474,
+          "CH": 0.221,
+          "FC": 0.3081,
+          "CU": 0.0018,
+          "FS": 0.0004,
+          "KC": 0.1423,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "xgb": {
+          "FF": 0.4286,
+          "SI": 0.0008,
+          "SL": 0.0425,
+          "CH": 0.1618,
+          "FC": 0.2519,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1144,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "logreg": {
+          "FF": 0.3206,
+          "SI": 0.0,
+          "SL": 0.0955,
+          "CH": 0.2848,
+          "FC": 0.197,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1021,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_league": {
+          "FF": 0.3474,
+          "SI": 0.1746,
+          "SL": 0.181,
+          "CH": 0.1067,
+          "FC": 0.0664,
+          "CU": 0.0769,
+          "FS": 0.0171,
+          "KC": 0.025,
+          "SV": 0.0032,
+          "OTHER": 0.0017
+        },
+        "baseline_pitcher_career": {
+          "FF": 0.4045,
+          "SI": 0.0002,
+          "SL": 0.2393,
+          "CH": 0.0552,
+          "FC": 0.103,
+          "CU": 0.0001,
+          "FS": 0.0,
+          "KC": 0.1976,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_last200": {
+          "FF": 0.2504,
+          "SI": 0.0,
+          "SL": 0.2581,
+          "CH": 0.1732,
+          "FC": 0.1594,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1589,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_vs_hand": {
+          "FF": 0.4046,
+          "SI": 0.0,
+          "SL": 0.0905,
+          "CH": 0.0991,
+          "FC": 0.1143,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.2915,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_count": {
+          "FF": 0.4665,
+          "SI": 0.0,
+          "SL": 0.198,
+          "CH": 0.0631,
+          "FC": 0.1216,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1508,
+          "SV": 0.0,
+          "OTHER": 0.0
+        }
+      }
+    },
+    {
+      "pitcher": "Shane Bieber",
+      "batter": "Freddie Freeman",
+      "bats": "L",
+      "inning": 11,
+      "half": "Top",
+      "balls": 3,
+      "strikes": 1,
+      "outs": 2,
+      "score": {
+        "away": 5,
+        "home": 4
+      },
+      "bases": [
+        0,
+        0,
+        0
+      ],
+      "zone": {
+        "top": 3.69,
+        "bottom": 1.807
+      },
+      "pitch": 5,
+      "history": [
+        {
+          "n": 1,
+          "type": "FC",
+          "x": 1.098,
+          "z": 1.676
+        },
+        {
+          "n": 2,
+          "type": "CH",
+          "x": 0.306,
+          "z": -0.511
+        },
+        {
+          "n": 3,
+          "type": "KC",
+          "x": -0.61,
+          "z": 3.018
+        },
+        {
+          "n": 4,
+          "type": "FF",
+          "x": 1.471,
+          "z": 2.227
+        }
+      ],
+      "actual": "KC",
+      "x": -0.701,
+      "z": 2.289,
+      "outcome": "Called Strike",
+      "clip": {
+        "mp4": "https://sporty-clips.mlb.com/ZU40SzZfVjBZQUhRPT1fVXdWVkFsVUZVd3NBWFFBQUFnQUhCd05XQUFNQVVRSUFBVjBFVlFBQVVsVlZCQVJW.mp4",
+        "embed": "",
+        "mlb": "https://baseballsavant.mlb.com/sporty-videos?playId=e44f1159-eb2d-3650-b52c-381e35cf0463"
+      },
+      "predictions": {
+        "transformer": {
+          "FF": 0.2031,
+          "SI": 0.0059,
+          "SL": 0.0597,
+          "CH": 0.1793,
+          "FC": 0.2583,
+          "CU": 0.0031,
+          "FS": 0.0009,
+          "KC": 0.2895,
+          "SV": 0.0,
+          "OTHER": 0.0002
+        },
+        "xgb": {
+          "FF": 0.1971,
+          "SI": 0.0005,
+          "SL": 0.0988,
+          "CH": 0.1808,
+          "FC": 0.4273,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.0955,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "logreg": {
+          "FF": 0.3092,
+          "SI": 0.0,
+          "SL": 0.0796,
+          "CH": 0.2406,
+          "FC": 0.288,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.0826,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_league": {
+          "FF": 0.3474,
+          "SI": 0.1746,
+          "SL": 0.181,
+          "CH": 0.1067,
+          "FC": 0.0664,
+          "CU": 0.0769,
+          "FS": 0.0171,
+          "KC": 0.025,
+          "SV": 0.0032,
+          "OTHER": 0.0017
+        },
+        "baseline_pitcher_career": {
+          "FF": 0.4044,
+          "SI": 0.0002,
+          "SL": 0.2392,
+          "CH": 0.0553,
+          "FC": 0.103,
+          "CU": 0.0001,
+          "FS": 0.0,
+          "KC": 0.1976,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_last200": {
+          "FF": 0.2549,
+          "SI": 0.0,
+          "SL": 0.249,
+          "CH": 0.1778,
+          "FC": 0.1548,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1634,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_vs_hand": {
+          "FF": 0.4045,
+          "SI": 0.0,
+          "SL": 0.0904,
+          "CH": 0.0992,
+          "FC": 0.1144,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.2915,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_count": {
+          "FF": 0.5382,
+          "SI": 0.0,
+          "SL": 0.1581,
+          "CH": 0.0401,
+          "FC": 0.1663,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.0973,
+          "SV": 0.0,
+          "OTHER": 0.0
+        }
+      }
+    },
+    {
+      "pitcher": "Shane Bieber",
+      "batter": "Freddie Freeman",
+      "bats": "L",
+      "inning": 11,
+      "half": "Top",
+      "balls": 3,
+      "strikes": 2,
+      "outs": 2,
+      "score": {
+        "away": 5,
+        "home": 4
+      },
+      "bases": [
+        0,
+        0,
+        0
+      ],
+      "zone": {
+        "top": 3.69,
+        "bottom": 1.81
+      },
+      "pitch": 6,
+      "history": [
+        {
+          "n": 1,
+          "type": "FC",
+          "x": 1.098,
+          "z": 1.676
+        },
+        {
+          "n": 2,
+          "type": "CH",
+          "x": 0.306,
+          "z": -0.511
+        },
+        {
+          "n": 3,
+          "type": "KC",
+          "x": -0.61,
+          "z": 3.018
+        },
+        {
+          "n": 4,
+          "type": "FF",
+          "x": 1.471,
+          "z": 2.227
+        },
+        {
+          "n": 5,
+          "type": "KC",
+          "x": -0.701,
+          "z": 2.289
+        }
+      ],
+      "actual": "FF",
+      "x": 0.399,
+      "z": 3.002,
+      "outcome": "Foul",
+      "clip": {
+        "mp4": "https://sporty-clips.mlb.com/ZU40SzZfVjBZQUhRPT1fVXdaV0JRZFZWbEFBQUFBQ0J3QUhBMUFGQUZnSEJWSUFBbGNFVkFBQVVBUlNVbFJV.mp4",
+        "embed": "",
+        "mlb": "https://baseballsavant.mlb.com/sporty-videos?playId=e77aca0b-8b0a-32fc-92f3-021d35a77bf2"
+      },
+      "predictions": {
+        "transformer": {
+          "FF": 0.1743,
+          "SI": 0.0051,
+          "SL": 0.142,
+          "CH": 0.134,
+          "FC": 0.0809,
+          "CU": 0.0025,
+          "FS": 0.001,
+          "KC": 0.4598,
+          "SV": 0.0,
+          "OTHER": 0.0003
+        },
+        "xgb": {
+          "FF": 0.314,
+          "SI": 0.0006,
+          "SL": 0.2103,
+          "CH": 0.0974,
+          "FC": 0.2013,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1763,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "logreg": {
+          "FF": 0.2877,
+          "SI": 0.0,
+          "SL": 0.136,
+          "CH": 0.1875,
+          "FC": 0.1859,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.2028,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_league": {
+          "FF": 0.3474,
+          "SI": 0.1746,
+          "SL": 0.181,
+          "CH": 0.1067,
+          "FC": 0.0664,
+          "CU": 0.0769,
+          "FS": 0.0171,
+          "KC": 0.025,
+          "SV": 0.0032,
+          "OTHER": 0.0017
+        },
+        "baseline_pitcher_career": {
+          "FF": 0.4044,
+          "SI": 0.0002,
+          "SL": 0.2392,
+          "CH": 0.0553,
+          "FC": 0.103,
+          "CU": 0.0001,
+          "FS": 0.0,
+          "KC": 0.1977,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_last200": {
+          "FF": 0.2549,
+          "SI": 0.0,
+          "SL": 0.249,
+          "CH": 0.1778,
+          "FC": 0.1548,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1634,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_vs_hand": {
+          "FF": 0.4044,
+          "SI": 0.0,
+          "SL": 0.0904,
+          "CH": 0.0992,
+          "FC": 0.1144,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.2916,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_count": {
+          "FF": 0.4624,
+          "SI": 0.0,
+          "SL": 0.2603,
+          "CH": 0.0248,
+          "FC": 0.0985,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.154,
+          "SV": 0.0,
+          "OTHER": 0.0
+        }
+      }
+    },
+    {
+      "pitcher": "Shane Bieber",
+      "batter": "Freddie Freeman",
+      "bats": "L",
+      "inning": 11,
+      "half": "Top",
+      "balls": 3,
+      "strikes": 2,
+      "outs": 2,
+      "score": {
+        "away": 5,
+        "home": 4
+      },
+      "bases": [
+        0,
+        0,
+        0
+      ],
+      "zone": {
+        "top": 3.69,
+        "bottom": 1.81
+      },
+      "pitch": 7,
+      "history": [
+        {
+          "n": 1,
+          "type": "FC",
+          "x": 1.098,
+          "z": 1.676
+        },
+        {
+          "n": 2,
+          "type": "CH",
+          "x": 0.306,
+          "z": -0.511
+        },
+        {
+          "n": 3,
+          "type": "KC",
+          "x": -0.61,
+          "z": 3.018
+        },
+        {
+          "n": 4,
+          "type": "FF",
+          "x": 1.471,
+          "z": 2.227
+        },
+        {
+          "n": 5,
+          "type": "KC",
+          "x": -0.701,
+          "z": 2.289
+        },
+        {
+          "n": 6,
+          "type": "FF",
+          "x": 0.399,
+          "z": 3.002
+        }
+      ],
+      "actual": "CH",
+      "x": -0.225,
+      "z": 2.713,
+      "outcome": "Groundout",
+      "clip": {
+        "mp4": "https://sporty-clips.mlb.com/ZU40SzZfVjBZQUhRPT1fQkZSWlV3VlJVVlFBQzFBQ0JBQUhBbFZSQUZnTUFGa0FVd0JUQVFZSEJBWldVVlFE.mp4",
+        "embed": "",
+        "mlb": "https://baseballsavant.mlb.com/sporty-videos?playId=2e87ae7f-320b-33c7-99c8-aef152553afe"
+      },
+      "predictions": {
+        "transformer": {
+          "FF": 0.2234,
+          "SI": 0.0044,
+          "SL": 0.1977,
+          "CH": 0.1256,
+          "FC": 0.0573,
+          "CU": 0.0022,
+          "FS": 0.0009,
+          "KC": 0.3883,
+          "SV": 0.0,
+          "OTHER": 0.0002
+        },
+        "xgb": {
+          "FF": 0.275,
+          "SI": 0.0005,
+          "SL": 0.2689,
+          "CH": 0.1195,
+          "FC": 0.1547,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1813,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "logreg": {
+          "FF": 0.3219,
+          "SI": 0.0,
+          "SL": 0.1233,
+          "CH": 0.1819,
+          "FC": 0.1878,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1851,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_league": {
+          "FF": 0.3474,
+          "SI": 0.1746,
+          "SL": 0.181,
+          "CH": 0.1067,
+          "FC": 0.0664,
+          "CU": 0.0769,
+          "FS": 0.0171,
+          "KC": 0.025,
+          "SV": 0.0032,
+          "OTHER": 0.0017
+        },
+        "baseline_pitcher_career": {
+          "FF": 0.4044,
+          "SI": 0.0002,
+          "SL": 0.2392,
+          "CH": 0.0553,
+          "FC": 0.103,
+          "CU": 0.0001,
+          "FS": 0.0,
+          "KC": 0.1977,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_last200": {
+          "FF": 0.2595,
+          "SI": 0.0,
+          "SL": 0.2445,
+          "CH": 0.1778,
+          "FC": 0.1548,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1634,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_vs_hand": {
+          "FF": 0.4045,
+          "SI": 0.0,
+          "SL": 0.0904,
+          "CH": 0.0992,
+          "FC": 0.1144,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.2916,
+          "SV": 0.0,
+          "OTHER": 0.0
+        },
+        "baseline_pitcher_count": {
+          "FF": 0.4633,
+          "SI": 0.0,
+          "SL": 0.2599,
+          "CH": 0.0247,
+          "FC": 0.0983,
+          "CU": 0.0,
+          "FS": 0.0,
+          "KC": 0.1538,
+          "SV": 0.0,
+          "OTHER": 0.0
+        }
+      }
+    }
+  ]
+}

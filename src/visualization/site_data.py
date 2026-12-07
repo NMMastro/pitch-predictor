@@ -243,8 +243,61 @@ def models() -> dict:
     }
 
 
+DEMO_ROUNDS = Path("demo/demo.csv")   # 16 pitches from Game 7 of the 2025 World Series, with the models' probabilities
+
+
+def play() -> dict:
+    """The Play page's rounds: each pitch's pre-pitch situation, its clip, and every model's and baseline's probabilities."""
+    from features.schema import PITCH_KEY
+    from models.tabular.baselines import PITCHER_SLICES, league_mix, mix_columns, pitcher_mix
+
+    demo = pd.read_csv(DEMO_ROUNDS, keep_default_na=False)
+    keys = list(demo[PITCH_KEY].itertuples(index=False, name=None))
+    clean = pd.read_parquet(Path("data/clean/pitches.parquet"), columns=[*PITCH_KEY, "rid", "stand", "pitch_class"],
+                            filters=[("game_pk", "in", sorted({k[0] for k in keys}))]).set_index(PITCH_KEY).loc[keys]
+    mixes = [c for s in PITCHER_SLICES.values() for c in mix_columns("pitch_type", s)]
+    table = pd.read_parquet(Path("data/features/tabular.parquet"), columns=["rid", "pitch_class", *mixes],
+                            filters=[("rid", "in", clean["rid"].tolist())]).set_index("rid").loc[clean["rid"]]
+    if list(table["pitch_class"]) != list(demo["actual"]) or list(clean["pitch_class"]) != list(demo["actual"]):
+        raise ValueError("the demo rounds and the feature table disagree on the pitches thrown")
+    train = pd.read_parquet(Path("data/features/tabular.parquet"), columns=["pitch_class"],
+                            filters=[("split", "=", "train"), ("eligible", "=", True)])["pitch_class"]
+
+    # Baselines read the same pre-pitch mixes they are scored on in Results.
+    baselines = {"baseline_league": np.tile(league_mix(train.to_numpy(), PITCH_CLASSES), (len(demo), 1))}
+    for name, slice_name in PITCHER_SLICES.items():
+        baselines[f"baseline_{name}"] = pitcher_mix(table.reset_index(), "pitch_type", slice_name)
+
+    def probs(values) -> dict[str, float]:
+        return {c: round(float(p), 4) for c, p in zip(PITCH_CLASSES, values, strict=True)}
+
+    rounds = []
+    for i, row in enumerate(demo.itertuples()):
+        models = {m: json.loads(getattr(row, m)) for m in ("transformer", "xgb", "logreg")}
+        rounds.append({
+            "pitcher": row.pitcher, "batter": row.batter, "bats": clean["stand"].iloc[i],
+            "inning": row.inning, "half": row.half, "balls": row.balls, "strikes": row.strikes, "outs": row.outs_when_up,
+            "score": {"away": row.away_score, "home": row.home_score}, "bases": [row.on_1b, row.on_2b, row.on_3b],
+            "zone": {"top": round(row.sz_top, 3), "bottom": round(row.sz_bot, 3)},
+            "pitch": row.pitch_number,
+            "history": [{**h, "x": round(h["x"], 3), "z": round(h["z"], 3)} for h in json.loads(row.history)],
+            "actual": row.actual, "x": round(row.plate_x, 3), "z": round(row.plate_z, 3), "outcome": row.outcome,
+            "clip": {"mp4": row.mp4_url, "embed": row.embed_url, "mlb": row.mlb_url},
+            "predictions": {**{m: probs([p.get(c, 0) for c in PITCH_CLASSES]) for m, p in models.items()},
+                            **{b: probs(p[i]) for b, p in baselines.items()}},
+        })
+    order = ["transformer", "xgb", "logreg", *baselines]
+    return {
+        "game": {"name": "Game 7 of the 2025 World Series", "date": demo["date"].iloc[0],
+                 "away": demo["away"].iloc[0], "home": demo["home"].iloc[0]},
+        "names": PITCH_NAMES,
+        "predictors": [{"id": m, "name": NAMES[m], "kind": kind(m)} for m in order],
+        "rounds": rounds,
+    }
+
+
 EXPORTS = {"scoreboard": scoreboard, "per_type": per_type, "calibration": calibration, "by_count": by_count,
-           "pitchers": pitchers, "surprise": surprise, "models": models}
+           "pitchers": pitchers, "surprise": surprise, "models": models, "play": play}
 
 
 def main() -> None:

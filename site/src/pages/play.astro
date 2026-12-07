@@ -1,9 +1,13 @@
 ---
 import Base from "../layouts/Base.astro";
+import PlayGame from "../components/PlayGame.astro";
+import play from "../data/play.json";
 ---
 
-<Base
-  page="play"
-  headline="Call the next pitch."
-  sub="16 pitches from Game 7 of the 2025 World Series."
-/>
+<Base page="play" headline="Can you beat our model?">
+  <p class="lede">
+    Call {play.rounds.length} real pitches from Max Scherzer and Shane Bieber in {play.game.name} and see how you stack
+    up against the models.
+  </p>
+  <PlayGame />
+</Base>

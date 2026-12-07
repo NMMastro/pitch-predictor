@@ -1,0 +1,466 @@
+---
+// The Play game: call 16 real pitches, watch each one, then compare your call with every model and baseline.
+// Rounds, clips and probabilities come from play.json (site_data.py --only play).
+---
+
+<div class="game" aria-live="polite">
+  <div class="progress">
+    <span class="round"></span>
+    <div class="meter" aria-hidden="true"></div>
+    <span class="tally"></span>
+  </div>
+  <div class="stage"><p class="loading">Loading the first pitch…</p></div>
+</div>
+
+<script>
+  import * as Plot from "@observablehq/plot";
+  import data from "../data/play.json";
+
+  type Round = (typeof data.rounds)[number];
+  type Probs = Record<string, number>;
+
+  const root = document.querySelector<HTMLElement>(".game")!;
+  const stage = root.querySelector<HTMLElement>(".stage")!;
+  const css = getComputedStyle(document.documentElement);
+  const v = (name: string) => css.getPropertyValue(name).trim();
+  const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
+  const NAMES: Record<string, string> = { ...data.names, FF: "Four-seam fastball" };
+  const CODES = Object.keys(data.names);
+  const MODELS = data.predictors.filter((p) => p.kind !== "baseline");
+  const COLOR: Record<string, string> = { transformer: "--transformer", xgb: "--xgb", logreg: "--logreg", baseline: "--baseline" };
+  const kindOf = Object.fromEntries(data.predictors.map((p) => [p.id, p.kind]));
+  // One colour per pitch type, always shown next to its name.
+  const PITCH_COLOR: Record<string, string> = {
+    FF: "#ff453a", SI: "#ffd60a", SL: "#ff9f0a", CH: "#30d158", FC: "#0a84ff",
+    CU: "#bf5af2", FS: "#66d4cf", KC: "#ff6fb5", SV: "#ac8e68", OTHER: "#8e8e93",
+  };
+  const dot = (c: string) => `<i class="swatch" style="--pitch:${PITCH_COLOR[c]}"></i>`;
+  // Photos live in public/play/, named by surname: portrait-ohtani.webp, scherzer-ohtani.webp.
+  const surname = (name: string) => name.split(" ").at(-1)!.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const photo = (file: string) => `url(${base}play/${file}.webp)`;
+  const dateText = new Date(`${data.game.date}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+  let index = 0;
+  let phase: "pick" | "watch" | "result" | "final" = "pick";
+  let pick = "";
+  let model = "transformer";
+  let guesses: string[] = [];
+
+  const esc = (s: string | number) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const pct = (p: number) => (p > 0 && p < 0.001 ? "<0.1%" : `${(p * 100).toFixed(1)}%`);
+  const topCall = (p: Probs) => CODES.reduce((a, b) => (p[b] > p[a] ? b : a));
+  const ordinal = (n: number) => n + (["th", "st", "nd", "rd"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] ?? "th");
+  const right = (id: string, upTo = data.rounds.length) =>
+    data.rounds.slice(0, upTo).filter((r) => topCall(r.predictions[id as keyof Round["predictions"]]) === r.actual).length;
+  const yours = (upTo = data.rounds.length) => data.rounds.slice(0, upTo).filter((r, i) => guesses[i] === r.actual).length;
+
+  // Progress: one segment per round, filled once played; the tally counts finished rounds only.
+  function progress() {
+    const done = phase === "final" ? data.rounds.length : phase === "result" ? index + 1 : index;
+    root.querySelector(".round")!.textContent = phase === "final" ? "Final score" : `Pitch ${index + 1} of ${data.rounds.length}`;
+    root.querySelector(".meter")!.innerHTML = data.rounds
+      .map((r, i) => `<span class="${i < done ? (guesses[i] === r.actual ? "hit" : "miss") : i === index && phase !== "final" ? "now" : ""}"></span>`)
+      .join("");
+    root.querySelector(".tally")!.textContent = done ? `You ${yours(done)} · Transformer ${right("transformer", done)}` : "";
+  }
+
+  function situation(r: Round) {
+    const bases = ["first", "second", "third"].filter((_, i) => r.bases[i]);
+    const diamond = [1, 2, 0].map((b) => `<span class="${r.bases[b] ? "on" : ""}"></span>`).join("");
+    const outs = [0, 1].map((o) => `<span class="${o < r.outs ? "on" : ""}"></span>`).join("");
+    const player = (name: string, role: string) => `
+      <div class="player"><span class="face" style="--face:${photo(`portrait-${surname(name)}`)}"></span>
+        <span class="role">${role}</span><span class="name">${esc(name)}</span></div>`;
+    return `
+      <section class="matchup" style="--poster:${photo(`${surname(r.pitcher)}-${surname(r.batter)}`)}" aria-label="${esc(r.pitcher)} pitching to ${esc(r.batter)}">
+        ${player(r.pitcher, "Pitcher")}<span class="vs">vs</span>${player(r.batter, `Batter · bats ${r.bats === "L" ? "left" : "right"}`)}
+      </section>
+      <div class="situation" aria-label="The situation before this pitch">
+        <span class="when">${esc(data.game.away)} at ${esc(data.game.home)} · ${dateText}</span>
+        <div class="bug">
+          <span class="teams">${esc(data.game.away)} ${r.score.away}<br>${esc(data.game.home)} ${r.score.home}</span>
+          <span class="diamond" role="img" aria-label="${bases.length ? `Runner on ${bases.join(" and ")}` : "Bases empty"}">${diamond}</span>
+          <span class="count" aria-label="Count ${r.balls} balls, ${r.strikes} strikes">${r.balls}–${r.strikes}</span>
+          <span class="outs" role="img" aria-label="${r.outs} out${r.outs === 1 ? "" : "s"}">${outs}</span>
+          <span>${r.half === "Top" ? "Top" : "Bot"} ${ordinal(r.inning)}</span>
+        </div>
+      </div>`;
+  }
+
+  // The strike zone from the catcher's view: the batter in his box, earlier pitches of the at-bat as numbered
+  // baseballs ringed in their pitch type's colour, and on reveal this one.
+  function zone(r: Round, reveal: boolean) {
+    const shown = [...r.history, ...(reveal ? [{ n: r.pitch, type: r.actual, x: r.x, z: r.z }] : [])];
+    const xMax = Math.max(2.2, ...shown.map((p) => Math.abs(p.x) + 0.35));
+    const zTop = Math.max(r.zone.top + 0.9, ...shown.map((p) => p.z + 0.35));
+    const zBottom = Math.min(r.zone.bottom - 0.7, ...shown.map((p) => p.z - 0.35));
+    const W = 440, s = 300 / (2 * xMax);
+    const imgH = 4.4 * s, imgW = (imgH * 355) / 768;          // the batter cutout, about 4.4 ft tall in his stance
+    const span = (zTop - zBottom) * s;
+    const top = Math.max(10, imgH - span - 30 + 10);          // room above the zone for the batter's helmet
+    const plateY = top + span + 8, ground = plateY + 22, H = ground + 8;
+    const X = (x: number) => W / 2 + x * s, Y = (z: number) => top + (zTop - z) * s;
+    const half = 17 / 24, [l, rr, t, b] = [X(-half), X(half), Y(r.zone.top), Y(r.zone.bottom)];
+    const grid = [1, 2].map((k) => `M${l + ((rr - l) * k) / 3} ${t}V${b}M${l} ${t + ((b - t) * k) / 3}H${rr}`).join("");
+    const side = r.bats === "R" ? -1 : 1;                     // a right-handed batter stands on the catcher's left
+    const batter = `<g transform="translate(${W / 2 + side * ((rr - l) / 2 + 74)} ${ground}) scale(${r.bats === "L" ? -1 : 1} 1)">
+      <image href="${base}play/batter-ready.webp" x="${-imgW / 2}" y="${(-imgH * 1525) / 1536}" width="${imgW}" height="${imgH}" class="batter"/></g>`;
+    const balls = shown.map((p) => {
+      const now = reveal && p.n === r.pitch;
+      return `<g class="ball${now ? " now" : ""}" style="--pitch:${PITCH_COLOR[p.type]}" transform="translate(${X(p.x)} ${Y(p.z)})">
+        <title>Pitch ${p.n}: ${esc(NAMES[p.type])}</title>${now ? `<circle r="17" class="ring"/>` : ""}
+        <circle r="12" class="hide"/><path class="seams" d="M-8 -8Q-5 0-8 8M8 -8Q5 0 8 8M-9 -4l3-1m-3 9 3 1M9 -4l-3-1m3 9-3 1"/>
+        <text dy="0.35em">${p.n}</text></g>`;
+    }).join("");
+    const list = r.history.length
+      ? r.history.map((p) => `<li><span>${p.n}</span>${dot(p.type)}${esc(NAMES[p.type])}</li>`).join("")
+      : `<li class="first">First pitch of the at-bat</li>`;
+    return `
+      <figure class="zone">
+        <div class="head"><span>Strike zone</span><span>Catcher's view</span></div>
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Strike zone with ${r.history.length} earlier pitch${r.history.length === 1 ? "" : "es"}${reveal ? " and this pitch" : ""}">
+          ${batter}
+          <rect x="${l}" y="${t}" width="${rr - l}" height="${b - t}" class="box"/>
+          <path d="${grid}" class="grid"/>
+          <path d="M${W / 2 - 16} ${plateY}h32v6l-16 8-16-8z" class="plate"/>
+          ${balls}
+        </svg>
+        <figcaption><p class="label">This at-bat so far</p><ol class="history">${list}</ol></figcaption>
+      </figure>`;
+  }
+
+  function clip(r: Round) {
+    return `
+      <figure class="clip">
+        <div class="head"><span>The pitch</span><a href="${esc(r.clip.mlb)}" target="_blank" rel="noopener">Watch on MLB ↗</a></div>
+        <video src="${esc(r.clip.mp4)}" controls playsinline preload="metadata" aria-label="MLB broadcast clip of this pitch"></video>
+      </figure>`;
+  }
+
+  function pickPanel() {
+    return `
+      <section class="panel">
+        <h2>What's the next pitch?</h2>
+        <div class="choices" role="radiogroup" aria-label="Your call">
+          ${CODES.map((c) => `<button type="button" role="radio" aria-checked="${c === pick}" data-code="${c}">${dot(c)}${esc(NAMES[c])}<span>${c}</span></button>`).join("")}
+        </div>
+        <button type="button" class="primary lock" ${pick ? "" : "disabled"}>Lock in</button>
+      </section>`;
+  }
+
+  // Your call, and once revealed the pitch thrown beside it.
+  const called = (label: string, c: string) => `<div><p class="label">${label}</p><h2>${dot(c)}${esc(NAMES[c])}</h2></div>`;
+
+  // Under the clip while it plays: your call, until the answer is in.
+  function watchPanel() {
+    return `
+      <section class="call">
+        <div class="pair">${called("Predicted pitch", pick)}</div>
+        <button type="button" class="primary reveal">Show the answer →</button>
+      </section>`;
+  }
+
+  // Once the clip ends: the pitch thrown beside your call, then each model's probabilities, then the buttons.
+  function resultPanel(r: Round) {
+    return `
+      <section class="call">
+        <div class="pair">${called("Predicted pitch", pick)}${called("Actual pitch", r.actual)}</div>
+        <h3>What the models said</h3>
+        <div class="tabs" role="tablist" aria-label="Model">
+          ${MODELS.map((m) => `<button type="button" role="tab" aria-selected="${m.id === model}" data-model="${m.id}"><i style="background:var(${COLOR[m.kind]})"></i>${esc(m.name)}</button>`).join("")}
+        </div>
+        <div class="ranking" role="tabpanel"></div>
+        <div class="actions">
+          <button type="button" class="secondary swap">Show strike zone</button>
+          <button type="button" class="primary next">${index === data.rounds.length - 1 ? "Final score →" : "Next pitch →"}</button>
+        </div>
+      </section>`;
+  }
+
+  // One model's probability for every pitch type, highest first, each with a thin bar; tags mark its top call,
+  // the pitch thrown and your call.
+  function drawRanking(r: Round) {
+    const p = r.predictions[model as keyof Round["predictions"]];
+    const rows = CODES.map((c) => ({ c, p: p[c] })).sort((a, b) => b.p - a.p);
+    const top = rows[0].c, name = data.predictors.find((m) => m.id === model)!.name;
+    const tags = (c: string) => [
+      c === top && `<span class="tag">Top call</span>`,
+      c === r.actual && `<span class="tag actual">Actual</span>`,
+      c === pick && `<span class="tag">Your call</span>`,
+    ].filter(Boolean).join("");
+    const rank = rows.findIndex((d) => d.c === r.actual) + 1;
+    const said = top === r.actual
+      ? `${name} gave ${NAMES[top].toLowerCase()} the highest probability, at ${pct(p[top])}.`
+      : `${name} favoured ${NAMES[top].toLowerCase()} at ${pct(p[top])}. The pitch thrown ranked ${ordinal(rank)}, at ${pct(p[r.actual])}.`;
+    stage.querySelector(".ranking")!.innerHTML = `
+      <div class="legend"><span>Pitch probability</span><span>Highest first</span></div>
+      <ol>${rows.map((d) => `
+        <li class="${d.c === r.actual ? "actual" : ""}">
+          <span class="name">${esc(NAMES[d.c])}${tags(d.c)}</span><span class="value">${d.p === 0 ? "0%" : pct(d.p)}</span>
+          <span class="track"><span style="width:${(d.p * 100).toFixed(2)}%; background:var(${COLOR[kindOf[model]]})"></span></span>
+        </li>`).join("")}
+      </ol>
+      <p class="said">${esc(said)}</p>`;
+  }
+
+  // Everyone's correct calls over the game: you, the three models and the five baselines.
+  function final() {
+    const board = [{ id: "you", name: "You", kind: "you", n: yours() }, ...data.predictors.map((m) => ({ ...m, n: right(m.id) }))]
+      .sort((a, b) => b.n - a.n || (a.id === "you" ? -1 : 1));
+    const you = yours(), tf = right("transformer");
+    const verdict = you > tf ? "You beat the transformer." : you === tf ? "You tied the transformer." : "The transformer wins this one.";
+    stage.innerHTML = `
+      <section class="final">
+        <p class="label">${esc(data.game.name)}</p>
+        <h2>You called ${you} of ${data.rounds.length} pitches. ${verdict}</h2>
+        <p class="hint">Correct calls: the pitch type each player or model rated most likely, against the pitch thrown. Baselines guess from the pitcher's past mix, with nothing learned.</p>
+        <div class="board"></div>
+        <div class="actions">
+          <button type="button" class="primary again">Play again</button>
+          <a class="secondary" href="${base}results/">See the full 2024 results →</a>
+        </div>
+      </section>`;
+    const box = stage.querySelector<HTMLElement>(".board")!;
+    const color = (k: string) => (k === "you" ? v("--text") : v(COLOR[k]));
+    const draw = () => {
+      const width = box.clientWidth, narrow = width < 560;
+      box.replaceChildren(Plot.plot({
+        width, height: board.length * 30 + 44, marginLeft: narrow ? 170 : 200, marginRight: 40, marginTop: 4, marginBottom: 36,
+        style: { background: "transparent", color: v("--muted"), fontSize: narrow ? "11px" : "12px" },
+        x: { domain: [0, data.rounds.length], grid: true, ticks: [0, 4, 8, 12, 16], label: "correct calls", labelAnchor: "center", labelArrow: "none" },
+        y: { domain: board.map((d) => d.name), label: null, tickSize: 0, tickPadding: 12, padding: 0.3 },
+        marks: [
+          Plot.barX(board, { x: "n", y: "name", fill: (d) => color(d.kind), rx2: 3 }),
+          Plot.text(board, { x: "n", y: "name", text: "n", textAnchor: "start", dx: 6, fill: v("--text-2") }),
+        ],
+      }));
+      box.querySelectorAll<SVGTextElement>('[aria-label="y-axis tick label"] text').forEach((t) => {
+        t.style.fill = t.textContent === "You" ? v("--text") : v("--text-2");
+        if (t.textContent === "You") t.style.fontWeight = "600";
+      });
+    };
+    new ResizeObserver(draw).observe(box);
+    stage.querySelector(".again")!.addEventListener("click", () => {
+      index = 0; phase = "pick"; pick = ""; guesses = [];
+      render(); root.scrollIntoView({ block: "start" });
+    });
+  }
+
+  // Picking: the zone beside the choices. Watching and after: the clip, centred, with the answer underneath.
+  function render() {
+    progress();
+    if (phase === "final") return final();
+    const r = data.rounds[index];
+    stage.innerHTML = situation(r) + (phase === "pick"
+      ? `<div class="split"><div class="visual">${zone(r, false)}</div>${pickPanel()}</div>`
+      : `<div class="visual wide">${clip(r)}</div><div class="below">${phase === "watch" ? watchPanel() : resultPanel(r)}</div>`);
+    if (phase === "pick") return wirePick();
+    wireClip();
+    if (phase === "result") wireResult(r);
+  }
+
+  // Only the panel changes, so the clip stays where it is.
+  function reveal() {
+    if (phase !== "watch") return;
+    const r = data.rounds[index];
+    phase = "result"; progress();
+    stage.querySelector(".below")!.innerHTML = resultPanel(r);
+    wireResult(r);
+  }
+
+  function wirePick() {
+    stage.querySelectorAll<HTMLButtonElement>(".choices button").forEach((b) =>
+      b.addEventListener("click", () => {
+        pick = b.dataset.code!;
+        stage.querySelectorAll(".choices button").forEach((o) => o.setAttribute("aria-checked", String(o === b)));
+        stage.querySelector<HTMLButtonElement>(".lock")!.disabled = false;
+      }),
+    );
+    stage.querySelector(".lock")!.addEventListener("click", () => {
+      guesses[index] = pick; phase = "watch"; render();
+      stage.querySelector("video")?.play().catch(() => {});   // the click allows autoplay; the controls cover a refusal
+    });
+  }
+
+  function wireClip() {
+    const video = stage.querySelector("video");
+    video?.addEventListener("ended", reveal);
+    video?.addEventListener("error", () => {
+      video.replaceWith(Object.assign(document.createElement("p"), { className: "hint", textContent: "The clip couldn't load here. Use Watch on MLB above." }));
+    });
+    stage.querySelector(".reveal")?.addEventListener("click", reveal);
+  }
+
+  function wireResult(r: Round) {
+    drawRanking(r);
+    stage.querySelectorAll<HTMLButtonElement>(".tabs button").forEach((b) =>
+      b.addEventListener("click", () => {
+        model = b.dataset.model!;
+        stage.querySelectorAll(".tabs button").forEach((o) => o.setAttribute("aria-selected", String(o === b)));
+        drawRanking(r);
+      }),
+    );
+    const swap = stage.querySelector<HTMLButtonElement>(".swap")!;
+    swap.addEventListener("click", () => {
+      const toClip = !stage.querySelector(".visual video");
+      stage.querySelector(".visual")!.innerHTML = toClip ? clip(r) : zone(r, true);
+      swap.textContent = toClip ? "Show strike zone" : "Back to clip";
+      if (toClip) wireClip();   // the clip's error fallback
+    });
+    stage.querySelector(".next")!.addEventListener("click", () => {
+      if (index === data.rounds.length - 1) phase = "final";
+      else { index += 1; phase = "pick"; }
+      pick = ""; render();
+      root.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
+  }
+
+  render();
+</script>
+
+<style is:global>
+  .game { margin-top: 40px; scroll-margin-top: 24px; }
+  .game .label { margin: 0; font: 12px var(--mono); color: var(--faint); }
+  .game h2 { margin: 4px 0 0; }
+  .game h3 { margin: 28px 0 10px; color: var(--text); font-size: 15px; font-weight: 510; }
+  .game .hint { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+  .game .loading { color: var(--muted); }
+
+  /* Progress */
+  .game .progress { display: flex; align-items: center; gap: 16px; font: 12px var(--mono); color: var(--faint); }
+  .game .meter { flex: 1; display: grid; grid-auto-flow: column; gap: 3px; }
+  .game .meter span { height: 4px; border-radius: 2px; background: var(--line); }
+  .game .meter .now { background: var(--muted); }
+  .game .meter .hit { background: var(--text); }
+  .game .meter .miss { background: var(--faint); }
+  .game .tally { color: var(--text-2); white-space: nowrap; }
+
+  /* The matchup: both players over a dimmed photo of the at-bat, then the score bug */
+  .game .matchup {
+    position: relative; isolation: isolate; overflow: hidden; margin-top: 20px; padding: 18px 24px;
+    display: grid; grid-template-columns: minmax(0, 220px) auto minmax(0, 220px); justify-content: center; align-items: center; gap: 24px;
+    border: 1px solid var(--line); border-radius: 12px; background: #0e0f11;
+  }
+  .game .matchup::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: var(--poster) center 42% / cover no-repeat; filter: saturate(0.45) brightness(0.36);
+  }
+  .game .player { display: grid; justify-items: center; gap: 4px; text-align: center; min-width: 0; }
+  .game .face { width: 84px; height: 84px; margin-bottom: 4px; border-radius: 50%; background: var(--face) center / cover no-repeat, #1c1c1e; }
+  .game .role, .game .vs { font: 12px var(--mono); color: rgba(255, 255, 255, 0.7); }
+  .game .player .name { color: var(--text); font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+  .game .situation {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px;
+    padding: 12px 0; border-bottom: 1px solid var(--line); font: 13px var(--mono); color: var(--muted);
+  }
+  .game .bug { display: flex; align-items: center; gap: 18px; color: var(--text-2); }
+  .game .bug .teams { line-height: 1.35; }
+  .game .bug .count { color: var(--text); font-size: 20px; font-family: var(--sans); font-weight: 510; }
+  .game .diamond { position: relative; width: 30px; height: 22px; }
+  .game .diamond span { position: absolute; width: 9px; height: 9px; border: 1px solid var(--muted); transform: rotate(45deg); }
+  .game .diamond span:nth-child(1) { left: 10px; top: 1px; }    /* second */
+  .game .diamond span:nth-child(2) { left: 1px; top: 10px; }    /* third */
+  .game .diamond span:nth-child(3) { left: 19px; top: 10px; }   /* first */
+  .game .diamond .on, .game .outs .on { background: var(--text); border-color: var(--text); }
+  .game .outs { display: flex; gap: 4px; }
+  .game .outs span { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--muted); }
+
+  /* A pitch type's colour, as a ring next to its name */
+  .game .swatch { flex: none; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border: 2px solid var(--pitch); border-radius: 50%; vertical-align: -1px; }
+
+  /* Zone or clip on the left, the call on the right */
+  .game .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; margin-top: 28px; align-items: start; }
+  .game figure { margin: 0; }
+  .game .head { display: flex; justify-content: space-between; margin-bottom: 10px; font: 12px var(--mono); color: var(--faint); }
+  .game .head a { color: var(--muted); text-decoration: none; }
+  .game .head a:hover { color: var(--text); }
+  .game .zone svg { display: block; width: 100%; max-width: 440px; margin: 0 auto; overflow: visible; }
+  .game .zone .box { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+  .game .zone .grid { stroke: var(--line); }
+  .game .zone .plate { fill: none; stroke: var(--faint); }
+  .game .zone .batter { opacity: 0.48; filter: grayscale(1) brightness(0.56) contrast(0.86); pointer-events: none; }
+  .game .zone .ball .hide { fill: #f4ede2; stroke: var(--pitch); stroke-width: 2.5; }
+  .game .zone .ball .seams { fill: none; stroke: #a05750; stroke-width: 0.9; stroke-linecap: round; }
+  .game .zone .ball text { font: 700 12px var(--sans); fill: #211e1b; text-anchor: middle; }
+  .game .zone .ball .ring { fill: none; stroke: var(--text); stroke-width: 1.5; }
+  .game .zone .ball.now { animation: arrive 0.35s ease-out; }
+  @keyframes arrive { from { opacity: 0; } to { opacity: 1; } }
+  .game .zone figcaption { margin-top: 14px; }
+  .game .history { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--text-2); }
+  .game .history span { margin-right: 8px; font: 11px var(--mono); color: var(--faint); }
+  .game .history .first { color: var(--muted); }
+  .game .clip video { display: block; width: 100%; border-radius: 8px; background: #000; }
+
+  /* Choices and buttons */
+  .game .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 20px; }
+  .game .choices button {
+    display: flex; align-items: center; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 6px; background: transparent;
+    font: 14px var(--sans); color: var(--text-2); cursor: pointer; text-align: left;
+  }
+  .game .choices button span { margin-left: auto; font: 11px var(--mono); color: var(--faint); }
+  .game .choices button:hover { border-color: var(--faint); color: var(--text); }
+  .game .choices button[aria-checked="true"] { border-color: var(--text); color: var(--text); background: rgba(255, 255, 255, 0.04); }
+  .game .primary, .game .secondary {
+    display: inline-block; padding: 8px 16px; border-radius: 6px; font: 510 14px var(--sans); cursor: pointer; text-decoration: none;
+  }
+  .game .primary { border: 0; background: var(--text); color: var(--bg); }
+  .game .primary:hover { background: var(--text-2); }
+  .game .primary:disabled { background: var(--line); color: var(--faint); cursor: not-allowed; }
+  .game .secondary { border: 1px solid var(--line); background: transparent; color: var(--text-2); }
+  .game .secondary:hover { border-color: var(--faint); color: var(--text); }
+  .game .reveal { margin-top: 20px; }
+  .game .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+  /* Result */
+  .game .visual.wide { max-width: 720px; margin: 28px auto 0; }
+  .game .visual.wide .zone { max-width: 440px; margin: 0 auto; }   /* the zone's head and caption line up with it */
+  .game .below { max-width: 640px; margin: 24px auto 0; }
+  .game .call h2 { font-size: 24px; }
+  .game .call h2 .swatch { width: 12px; height: 12px; vertical-align: 2px; }
+  .game .call .reveal { margin-top: 16px; }
+  .game .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* Each model's probabilities: name and tags, the value, and a thin bar underneath */
+  .game .ranking { margin-top: 16px; }
+  .game .ranking .legend { display: flex; justify-content: space-between; margin-bottom: 8px; font: 12px var(--mono); color: var(--faint); }
+  .game .ranking ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .game .ranking li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 8px; }
+  .game .ranking .name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; color: var(--text-2); }
+  .game .ranking .actual .name { color: var(--text); }
+  .game .ranking .value { font-size: 14px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+  .game .ranking .track { grid-column: 1 / -1; height: 3px; overflow: hidden; border-radius: 2px; background: var(--line); }
+  .game .ranking .track span { display: block; height: 100%; border-radius: inherit; opacity: 0.45; }
+  .game .ranking .actual .track span { opacity: 1; }
+  .game .tag { padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; line-height: 16px; color: var(--muted); }
+  .game .tag.actual { border-color: var(--faint); color: var(--text); }
+  .game .said { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+
+  /* Model toggle: one segmented control, the chosen model raised */
+  .game .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: #0e0f11; }
+  .game .tabs button {
+    display: flex; justify-content: center; align-items: center; min-height: 36px; padding: 4px 6px;
+    border: 0; border-radius: 7px; background: transparent; font: 510 13px var(--sans); color: var(--muted); cursor: pointer;
+  }
+  .game .tabs button:hover { color: var(--text); }
+  .game .tabs button[aria-selected="true"] { background: #232428; color: var(--text); }
+  .game .tabs i { flex: none; width: 8px; height: 8px; margin-right: 7px; border-radius: 2px; }
+
+  /* Final */
+  .game .final { margin-top: 28px; }
+  .game .final h2 { max-width: none; font-size: 24px; }
+  .game .board { margin-top: 24px; max-width: 720px; min-height: 314px; }
+
+  @media (max-width: 720px) {
+    .game .split { grid-template-columns: 1fr; gap: 28px; }
+    .game .bug { width: 100%; justify-content: space-between; }
+  }
+  @media (max-width: 560px) {
+    .game .tally { display: none; }
+    .game .matchup { gap: 8px; padding: 14px 8px; }
+    .game .face { width: 60px; height: 60px; }
+    .game .player .name { font-size: 17px; }
+    .game .call h2 { font-size: 18px; }
+  }
+</style>
