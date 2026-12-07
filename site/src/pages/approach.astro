@@ -1,9 +1,102 @@
 ---
 import Base from "../layouts/Base.astro";
+import PitchMix from "../components/PitchMix.astro";
+import models from "../data/models.json";
+import scoreboard from "../data/scoreboard.json";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const millions = (n: number) => `${(n / 1e6).toFixed(1)} million`;
+
+// Known before the pitch, and not; paired row by row.
+const allowed = [
+  "The count, outs, runners and inning",
+  "The score",
+  "Who is pitching, batting and catching, and which hand each throws or bats with",
+  "The batter's strike zone, days of rest and ages",
+  "Every earlier pitch: its type, speed, location and result",
+];
+const notAllowed = [
+  "This pitch's speed, spin and movement",
+  "Where this pitch crossed the plate",
+  "What happened: ball, strike, swing or contact",
+  "Win probability, which is only reported after the pitch",
+  "Anything from later on, like when the next game is",
+];
 ---
 
-<Base
-  page="approach"
-  headline="The model only sees what a batter could know."
-  sub="It is tested on a season it never trained on."
-/>
+<Base page="approach" headline="The model only sees what a batter could know.">
+  <section class="block">
+    <h2>The task</h2>
+    <p class="lede">
+      Before each pitch, predict which of 10 pitch types is coming. Every model gives each type a probability, not
+      just one guess.
+    </p>
+    <p class="lede">
+      Some pitches are grouped: sweepers count as sliders, forkballs as splitters and slow curves as curveballs.
+      Knuckleballs, eephus pitches and screwballs are too rare to learn on their own, so they share one class, Other.
+    </p>
+
+    <h3>How often each pitch type is thrown</h3>
+    <PitchMix />
+    <p class="takeaway">
+      Always guessing a four-seam fastball would be right about a third of the time. That is the floor every model
+      starts from.
+    </p>
+  </section>
+
+  <section class="block">
+    <h2>The data</h2>
+    <p class="lede">
+      Every pitch comes from Statcast, MLB's pitch-tracking data, downloaded from Baseball Savant. We train on
+      {" "}{models.train_seasons}, about {millions(models.train_pitches)} pitches, and test on the
+      {" "}{scoreboard.pitches.toLocaleString("en-US")} pitches of {scoreboard.season}, a season the models were not
+      trained on.
+    </p>
+    <ul class="list">
+      <li><em>Why 2016:</em> it is the first season Statcast records spin rate, spin axis, release extension and effective speed for nearly every pitch. In 2015 those columns are empty.</li>
+      <li><em>Regular season and postseason only:</em> spring training is left out, because pitchers try out new pitches and lineups are full of minor leaguers.</li>
+      <li><em>25 pitches of history first:</em> a pitch only counts as an example once its pitcher has thrown 25 earlier pitches, so every prediction has some history to work from.</li>
+    </ul>
+  </section>
+
+  <section class="block">
+    <h2>No peeking</h2>
+    <p class="lede">
+      Every input uses only what was known before the pitch was thrown. A pitcher's history carries across seasons, so
+      a {scoreboard.season} pitch can use his whole record back to 2016.
+    </p>
+    <figure class="rules">
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Allowed: known before the pitch</th><th>Not allowed: only known after it</th></tr></thead>
+          <tbody>
+            {allowed.map((a, i) => <tr><td>{a}</td><td>{notAllowed[i]}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </figure>
+  </section>
+
+  <section class="block">
+    <h2>How we score</h2>
+    <p class="lede">
+      Log loss is the main score. It looks at the probability a model gave the pitch that was actually thrown, so it
+      rewards being honestly unsure and punishes being confidently wrong, rather than only checking the top pick.
+    </p>
+    <p class="lede">
+      The <a href={`${base}results/`}>Results</a> page also reports top-1, top-2 and top-3 accuracy, perplexity and F1,
+      each defined next to its chart.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .rules .scroll { overflow-x: auto; }
+  .rules table { max-width: none; margin-top: 0; font-size: 14px; table-layout: fixed; }
+  .rules th, .rules td { text-align: left; vertical-align: top; padding: 10px 16px 10px 0; }
+  .rules th:last-child, .rules td:last-child { padding-left: 16px; border-left: 1px solid var(--line); }   /* allowed | not allowed */
+  .rules th:first-child { color: var(--text); }
+  .rules th:last-child { color: var(--muted); }
+  .rules td:first-child { color: var(--text-2); }
+  .rules td:last-child { color: var(--muted); }
+</style>

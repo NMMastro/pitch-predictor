@@ -1,5 +1,6 @@
 {
   "train_seasons": "2016\u20132023",
+  "train_pitches": 5313364,
   "features": 195,
   "groups": [
     {

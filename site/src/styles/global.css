@@ -136,6 +136,13 @@ footer a:hover { color: var(--text); }
 .note > span { display: block; }   /* one definition per line */
 .block > h2 + figure { margin-top: 24px; }   /* a section with no note */
 .takeaway { margin: 24px 0 0; padding-left: 14px; border-left: 2px solid var(--faint); font-size: 15px; color: var(--text-2); }   /* what a chart means, beyond what it shows */
+.lede { margin: 12px 0 0; }   /* a section's running text */
+.list { margin: 12px 0 0; padding-left: 18px; }
+.list li + li { margin-top: 6px; }
+.lede em, .list em { font-style: normal; color: var(--text); }
+.lede a { color: var(--text); text-decoration-color: var(--faint); text-underline-offset: 3px; }
+.block h3 { margin: 48px 0 0; color: var(--text); font-size: 16px; font-weight: 510; }
+.lede + figure, .list + figure, figure + .lede { margin-top: 24px; }
 .takeaway ul { margin: 0; padding-left: 18px; }
 .takeaway li + li { margin-top: 6px; }
 .takeaway em { font-style: normal; color: var(--text); }

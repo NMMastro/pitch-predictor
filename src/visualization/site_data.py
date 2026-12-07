@@ -231,6 +231,8 @@ def models() -> dict:
     config = checkpoint["model_config"]
     return {
         "train_seasons": "2016–2023",
+        "train_pitches": int(pd.read_parquet(Path("data/features/tabular.parquet"), columns=["split", "eligible"])
+                             .query("split == 'train' and eligible").shape[0]),
         "features": len(group_of),
         "groups": [{"id": g, "name": GROUP_NAMES[g], "features": len(FEATURE_GROUPS[g]), "share": round(s, 4)}
                    for g, s in share.items()],

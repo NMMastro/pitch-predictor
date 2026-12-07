@@ -1,0 +1,64 @@
+---
+// Share of 2024 pitches of each of the 10 pitch types, most thrown first.
+import data from "../data/per_type.json";
+
+const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+---
+
+<figure class="pitch-mix">
+  <div class="chart"></div>
+  <details>
+    <summary>Show table</summary>
+    <table>
+      <thead><tr><th>Pitch type</th><th>Code</th><th>Share of pitches</th></tr></thead>
+      <tbody>
+        {data.types.map((t) => (
+          <tr><td>{t.name}</td><td>{t.id}</td><td>{pct(t.share)}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+  <figcaption>{data.season} season, {data.pitches.toLocaleString("en-US")} pitches.</figcaption>
+</figure>
+
+<script>
+  import * as Plot from "@observablehq/plot";
+  import data from "../data/per_type.json";
+
+  const chart = document.querySelector<HTMLElement>(".pitch-mix .chart")!;
+  const css = getComputedStyle(document.documentElement);
+  const v = (name: string) => css.getPropertyValue(name).trim();
+  const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+
+  function draw() {
+    const width = chart.clientWidth;
+    chart.replaceChildren(
+      Plot.plot({
+        width,
+        height: data.types.length * 32 + 56,
+        marginLeft: 104,
+        marginRight: 56,
+        marginTop: 8,
+        marginBottom: 44,
+        style: { background: "transparent", color: v("--muted"), fontSize: "12px" },
+        x: { domain: [0, 0.35], grid: true, ticks: width < 560 ? [0, 0.1, 0.2, 0.3] : 7, tickFormat: ".0%", label: "share of pitches", labelAnchor: "center", labelArrow: "none" },
+        y: { domain: data.types.map((t) => t.name), label: null, tickSize: 0, tickPadding: 12, padding: 0.3 },
+        marks: [
+          Plot.barX(data.types, {
+            x: "share", y: "name", fill: v("--text-2"), rx2: 4,
+            channels: { "Pitch type": "name", Code: "id", "Share of pitches": (d) => pct(d.share) },
+            tip: { format: { x: false, y: false }, fill: "#16171a", stroke: "rgba(255,255,255,0.12)" },
+          }),
+          Plot.text(data.types, { x: "share", y: "name", text: (d) => pct(d.share), textAnchor: "start", dx: 8, fill: v("--text-2") }),
+        ],
+      }),
+    );
+    chart.querySelectorAll<SVGTextElement>('[aria-label="y-axis tick label"] text').forEach((t) => (t.style.fill = v("--text-2")));
+  }
+
+  new ResizeObserver(draw).observe(chart);
+</script>
+
+<style>
+  .pitch-mix .chart { max-width: 640px; min-height: 376px; }
+</style>
