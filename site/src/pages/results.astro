@@ -27,11 +27,11 @@ const keyNumbers = [
 const published = [
   {
     model: "Our transformer", link: null, architecture: "Encoder transformer, 376k parameters", classes: 10,
-    test: "2024 season, never seen in training (trained on 2016–2023)", top1: "49.5%", logLoss: "1.138",
+    test: "2024 season, never seen in training (trained on 2016–2023)", top1: pct(transformer.top1), logLoss: transformer.log_loss.toFixed(3),
   },
   {
     model: "Our XGBoost", link: null, architecture: "Gradient-boosted trees", classes: 10,
-    test: "2024 season, never seen in training (trained on 2016–2023)", top1: "49.1%", logLoss: "1.135",
+    test: "2024 season, never seen in training (trained on 2016–2023)", top1: pct(byId.xgb.top1), logLoss: byId.xgb.log_loss.toFixed(3),
   },
   {
     model: "DiamondAI", link: "https://github.com/sbalagan22/DiamondAI", architecture: "Decoder transformer, ~7.5M parameters", classes: 7,

@@ -72,11 +72,11 @@ def scoreboard() -> dict:
                 "id": row.model,
                 "name": NAMES[row.model],
                 "kind": kind(row.model),
-                "top1": round(row.accuracy, 4),
-                "top2": round(row.top2_accuracy, 4),
-                "top3": round(top3[row.model], 4),
-                "log_loss": round(row.log_loss, 4),
-                "perplexity": round(math.exp(row.log_loss), 2),  # exp(log loss)
+                "top1": round(row.accuracy, 6),
+                "top2": round(row.top2_accuracy, 6),
+                "top3": round(top3[row.model], 6),
+                "log_loss": round(row.log_loss, 6),
+                "perplexity": round(math.exp(row.log_loss), 4),  # exp(log loss); 6 places elsewhere, so the site rounds once
             }
             for row in best.itertuples()
         ],

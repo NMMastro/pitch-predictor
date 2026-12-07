@@ -6,81 +6,81 @@
       "id": "baseline_league",
       "name": "League-wide mix",
       "kind": "baseline",
-      "top1": 0.3187,
-      "top2": 0.5398,
-      "top3": 0.6982,
-      "log_loss": 1.8354,
-      "perplexity": 6.27
+      "top1": 0.318691,
+      "top2": 0.539831,
+      "top3": 0.698199,
+      "log_loss": 1.835435,
+      "perplexity": 6.2679
     },
     {
       "id": "baseline_pitcher_career",
       "name": "Pitcher's career mix",
       "kind": "baseline",
-      "top1": 0.4089,
-      "top2": 0.6791,
-      "top3": 0.8356,
-      "log_loss": 1.3926,
-      "perplexity": 4.03
+      "top1": 0.408946,
+      "top2": 0.679074,
+      "top3": 0.835606,
+      "log_loss": 1.392626,
+      "perplexity": 4.0254
     },
     {
       "id": "baseline_pitcher_vs_hand",
       "name": "Pitcher's mix vs this hand",
       "kind": "baseline",
-      "top1": 0.4213,
-      "top2": 0.7048,
-      "top3": 0.8587,
-      "log_loss": 1.3398,
-      "perplexity": 3.82
+      "top1": 0.421268,
+      "top2": 0.704816,
+      "top3": 0.858732,
+      "log_loss": 1.339794,
+      "perplexity": 3.8183
     },
     {
       "id": "baseline_pitcher_count",
       "name": "Pitcher's mix in this count",
       "kind": "baseline",
-      "top1": 0.4251,
-      "top2": 0.6927,
-      "top3": 0.8471,
-      "log_loss": 1.3598,
-      "perplexity": 3.9
+      "top1": 0.425127,
+      "top2": 0.692668,
+      "top3": 0.847057,
+      "log_loss": 1.35981,
+      "perplexity": 3.8955
     },
     {
       "id": "baseline_pitcher_last200",
       "name": "Pitcher's last 200 pitches",
       "kind": "baseline",
-      "top1": 0.4272,
-      "top2": 0.7086,
-      "top3": 0.8725,
-      "log_loss": 1.2799,
-      "perplexity": 3.6
+      "top1": 0.427249,
+      "top2": 0.708614,
+      "top3": 0.872464,
+      "log_loss": 1.279937,
+      "perplexity": 3.5964
     },
     {
       "id": "logreg",
       "name": "Logistic regression",
       "kind": "logreg",
-      "top1": 0.4705,
-      "top2": 0.7656,
-      "top3": 0.9132,
-      "log_loss": 1.1728,
-      "perplexity": 3.23
+      "top1": 0.470545,
+      "top2": 0.765593,
+      "top3": 0.913211,
+      "log_loss": 1.172784,
+      "perplexity": 3.231
     },
     {
       "id": "xgb",
       "name": "XGBoost",
       "kind": "xgb",
-      "top1": 0.4915,
-      "top2": 0.7772,
-      "top3": 0.9193,
-      "log_loss": 1.1349,
-      "perplexity": 3.11
+      "top1": 0.491521,
+      "top2": 0.777233,
+      "top3": 0.919343,
+      "log_loss": 1.134898,
+      "perplexity": 3.1109
     },
     {
       "id": "transformer",
       "name": "Transformer",
       "kind": "transformer",
-      "top1": 0.4952,
-      "top2": 0.7831,
-      "top3": 0.9228,
-      "log_loss": 1.1375,
-      "perplexity": 3.12
+      "top1": 0.495231,
+      "top2": 0.783076,
+      "top3": 0.922834,
+      "log_loss": 1.137525,
+      "perplexity": 3.119
     }
   ]
 }
