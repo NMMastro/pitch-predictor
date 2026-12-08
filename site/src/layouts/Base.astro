@@ -33,6 +33,9 @@ const next = PAGES[index + 1];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{index === 0 ? "Pitch Predictor" : `${title} · Pitch Predictor`}</title>
     <meta name="description" content={`${headline} ${sub ?? ""}`.trim()} />
+    <!-- The UW Data Science Club's mark, from uwdatascience.ca. -->
+    <link rel="icon" type="image/png" sizes="32x32" href={`${base}favicon.png`} />
+    <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`} />
     <link rel="preconnect" href="https://rsms.me/" />
     <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
   </head>
