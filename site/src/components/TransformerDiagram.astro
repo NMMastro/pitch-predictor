@@ -77,11 +77,11 @@ const classes = ["FF", "SI", "SL", "CH", "FC", "CU", "FS", "KC", "SV", "OTHER"];
   }
   .card + .arrow { margin-top: 0; }
 
-  /* Phones: the inputs stack, so one straight arrow replaces the bracket. */
+  /* Phones: the two inputs join into one card split by a hairline, and one straight arrow replaces the bracket. */
   @media (max-width: 560px) {
-    .inputs { grid-template-columns: 1fr; gap: 0; }
-    .inputs .card + .card { margin-top: 26px; position: relative; }
-    .inputs .card + .card::before { content: "+"; position: absolute; top: -22px; left: 50%; transform: translateX(-50%); color: var(--muted); }
+    .inputs { grid-template-columns: 1fr; gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .inputs .card { border: 0; border-radius: 0; }
+    .inputs .card + .card { border-top: 1px solid var(--line); }
     .join { display: none; }
   }
 </style>

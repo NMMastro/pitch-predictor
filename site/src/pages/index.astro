@@ -189,11 +189,12 @@ const team = [
   .team a:hover span { color: var(--text-2); }
   .team strong { display: block; margin-bottom: 4px; color: var(--text); font: 510 15px var(--sans); }
 
-  /* Phones: the numbers stack, each under its own hairline; the Play button drops below its text. */
+  /* Phones: the numbers stay in one row, smaller; the Play button drops below its text. */
   @media (max-width: 560px) {
-    .stats { grid-template-columns: 1fr; border-top: 0; }
-    .stats div, .stats div:first-child { padding: 16px 0; border-top: 1px solid var(--line); }
-    .stats div + div { border-left: 0; }
+    .stats div { display: flex; flex-direction: column; padding: 14px 10px 0; }
+    .stats .value { margin-top: auto !important; padding-top: 6px; }   /* numbers line up even if a label wraps */
+    .stats .label { font-size: 11px; }
+    .stats .value { font-size: 26px; }
     .challenge { flex-direction: column; align-items: flex-start; gap: 16px; }
     .challenge .go { margin-left: 0; }
     .challenge::before { width: 100%; mask-image: linear-gradient(180deg, transparent 30%, #000); opacity: 0.4; }

@@ -80,27 +80,7 @@ const overlay =
         texts.forEach((t) => t.setAttribute("x", String(x + 7)));
       }
     });
-    // On narrow screens the frame scrolls sideways: pan from the pitcher to the transformer's call as the labels
-    // appear, and stop as soon as the reader touches it.
-    const frame = fig.querySelector<HTMLElement>(".frame")!;
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let pan = 0;
-    const stop = () => cancelAnimationFrame(pan);
-    ["pointerdown", "wheel", "touchstart"].forEach((e) => frame.addEventListener(e, stop, { passive: true }));
-    const sweep = () => {
-      const max = frame.scrollWidth - frame.clientWidth;
-      if (max <= 0 || still) return;
-      const start = performance.now() + 600, length = 5000;
-      const step = (now: number) => {
-        const t = Math.min(Math.max((now - start) / length, 0), 1);
-        frame.scrollLeft = max * (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
-        if (t < 1) pan = requestAnimationFrame(step);
-      };
-      stop();
-      frame.scrollLeft = 0;
-      pan = requestAnimationFrame(step);
-    };
-    const play = () => { fig.classList.remove("run"); void fig.offsetWidth; fig.classList.add("run"); sweep(); };
+    const play = () => { fig.classList.remove("run"); void fig.offsetWidth; fig.classList.add("run"); };
     fig.querySelector(".replay")!.addEventListener("click", play);
     play();
   });
@@ -109,8 +89,9 @@ const overlay =
 <style is:global>
   /* Global because the overlay is injected as HTML; everything is prefixed .hero-scene. */
   .hero-scene { margin: 40px 0 0; }
-  .hero-scene .frame { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; }
-  .hero-scene .stage { position: relative; min-width: 600px; aspect-ratio: 600 / 321; background: #0b0b0b; }
+  .hero-scene .frame { overflow: hidden; border: 1px solid var(--line); border-radius: 8px; }
+  /* The whole frame scales to the screen, labels included. */
+  .hero-scene .stage { position: relative; aspect-ratio: 600 / 321; background: #0b0b0b; }
   .hero-scene img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: bottom; filter: grayscale(1) contrast(1.15) brightness(0.5); }
   .hero-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hero-scene svg text { font: 11px var(--sans); fill: #f1f1f1; }

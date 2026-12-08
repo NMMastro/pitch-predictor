@@ -123,7 +123,7 @@ const sideBySide = [
           <thead><tr><th>Model</th><th>What it reads</th><th>History</th><th>Size</th></tr></thead>
           <tbody>
             {sideBySide.map((m) => (
-              <tr><td>{m.model}</td><td>{m.reads}</td><td>{m.history}</td><td>{m.size}</td></tr>
+              <tr><td>{m.model}</td><td data-label="What it reads">{m.reads}</td><td data-label="History">{m.history}</td><td data-label="Size">{m.size}</td></tr>
             ))}
           </tbody>
         </table>
@@ -142,10 +142,29 @@ const sideBySide = [
   .groups td:nth-child(2) { color: var(--muted); }
   .groups th:last-child, .groups td:last-child { text-align: right; padding-right: 0; }
   .groups + .lede { margin-top: 24px; }
+  /* Phones: no sideways scroll. Each group becomes a row: name and count, then what it includes. */
+  @media (max-width: 560px) {
+    .groups table { min-width: 0; }
+    .groups thead { display: none; }
+    .groups tr { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .groups td { padding: 0; border: 0; }
+    .groups td:first-child { white-space: normal; }
+    .groups td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; margin-top: 4px; font-size: 13px; }
+  }
 
   .side .scroll { overflow-x: auto; }
   .side table { max-width: none; min-width: 720px; margin-top: 0; font-size: 14px; color: var(--text-2); }
   .side th, .side td { text-align: left; vertical-align: top; padding: 10px 16px 10px 0; }
   .side td:first-child { color: var(--text); white-space: nowrap; }
   .side td:nth-child(3) { color: var(--muted); }
+  /* Phones: no sideways scroll. Each model becomes a block, its columns labelled inline. */
+  @media (max-width: 560px) {
+    .side table { min-width: 0; }
+    .side thead { display: none; }
+    .side tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .side td { display: block; padding: 0; border: 0; }
+    .side td:first-child { margin-bottom: 6px; }
+    .side td[data-label] { margin-top: 4px; font-size: 13px; }
+    .side td[data-label]::before { content: attr(data-label) ": "; color: var(--faint); }
+  }
 </style>
